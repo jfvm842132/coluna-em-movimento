@@ -1,0 +1,40 @@
+<!doctype html>
+<html lang="pt-PT">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Coluna em Movimento</title>
+<meta name="description" content="Guia de exercícios de mobilidade da coluna para quem trabalha sentado.">
+<meta name="theme-color" content="#0E7C66">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" type="image/png" sizes="192x192" href="icons/icon-192.png">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Coluna">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<link rel="stylesheet" href="app.css">
+</head>
+<body>
+<header class="topo">
+  <div class="topo-in">
+    <a class="marca" href="#inicio" aria-label="Início">
+      <span class="marca-icone" aria-hidden="true"><i></i><i></i><i></i><i></i></span>
+      <span>Coluna em Movimento</span>
+    </a>
+  </div>
+</header>
+
+<main id="vista" class="vista" tabindex="-1"></main>
+
+<nav class="nav" aria-label="Navegação principal">
+  <a href="#inicio" data-nav="inicio"><span class="nav-ico ico-casa" aria-hidden="true"></span>Início</a>
+  <a href="#sessao" data-nav="sessao"><span class="nav-ico ico-play" aria-hidden="true"></span>Sessão</a>
+  <a href="#exercicios" data-nav="exercicios"><span class="nav-ico ico-lista" aria-hidden="true"></span>Exercícios</a>
+  <a href="#seguranca" data-nav="seguranca"><span class="nav-ico ico-escudo" aria-hidden="true"></span>Segurança</a>
+</nav>
+
+<script src="exercicios.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
