@@ -40,6 +40,12 @@ function doPost(e) {
   }
 }
 
+// Abrir o endereço /exec no browser mostra esta página e permite ao dono autorizar o script.
+function doGet() {
+  const ss = SpreadsheetApp.getActiveSpreadsheet();
+  return HtmlService.createHtmlOutput('<p style="font-family:sans-serif">Recolha de dados ativa. Folha: ' + ss.getName() + '</p>');
+}
+
 function resposta(o) {
   return ContentService.createTextOutput(JSON.stringify(o)).setMimeType(ContentService.MimeType.JSON);
 }
