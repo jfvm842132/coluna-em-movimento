@@ -46,6 +46,34 @@ Recomendações para os vídeos:
 
 Atenção: um site no GitHub Pages é público. Quem tiver o link vê a app e os vídeos.
 
+## Estudo: participação e recolha de dados
+
+Qualquer pessoa pode usar os exercícios. Só quem introduz um **código de participante** (formato `PZ001`), dado na consulta, e aceita o consentimento na app partilha dados com o estudo.
+
+O que é partilhado (sempre ligado ao código, nunca ao nome):
+- `inicio`: região principal e dor de 0 a 10 no dia da adesão (marca o início das 12 semanas);
+- `sessao`: data, fase e se a dor ficou melhor, igual ou pior depois da sessão;
+- `final`: dor de 0 a 10 e PGIC (1 a 7), disponível a partir do dia 80;
+- `retirada`: quando a pessoa deixa de partilhar.
+
+Se não houver internet, os registos ficam em fila no telemóvel e são enviados mais tarde.
+
+### Recolha de dados: ligar a app à tua folha Google (5 minutos, uma vez)
+
+1. Em sheets.google.com, cria uma folha nova, por exemplo "Coluna em Movimento · dados do estudo".
+2. Menu **Extensões → Apps Script**. Apaga o que lá estiver e cola o conteúdo de `recolha-dados/apps-script.gs`. Guarda.
+3. **Implementar → Nova implementação → tipo "App da Web"**. Executar como: **Eu**. Quem tem acesso: **Qualquer pessoa**. Implementar e autorizar.
+4. Copia o URL que termina em `/exec`.
+5. Cola esse URL em `config.js`, no campo `endpoint`, e pede para publicar.
+
+A partir daí, cada registo aparece como uma linha na folha "Registos".
+
+Antes de usar dados de participantes reais: parecer favorável da Comissão de Ética da FMH e confirmação, com o encarregado de proteção de dados da ULisboa, do uso de ferramentas Google.
+
+## Página de gestão
+
+`…/coluna-em-movimento/#gestao` não aparece nos menus. Tem "Guardar vídeos sem internet" e "Apagar registo" (apaga também a adesão ao estudo neste telemóvel).
+
 ## Depois de mudar alguma coisa
 
 Sempre que alterar `app.js`, `app.css`, `index.html` ou `exercicios.js`, mude também a linha `const VERSAO = "v1";` em `sw.js` (para `"v2"`, `"v3"`, …). Assim os telemóveis que já instalaram a app recebem a versão nova.

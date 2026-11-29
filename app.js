@@ -71,10 +71,12 @@
         ${estado.inicio ? "" : `<p class="aviso-mini">A primeira sessão que fizer marca o início do programa.</p>`}
       </section>
 
+      ${cartaoEstudoInicio()}
+
       <section class="cartao">
         <div class="sessao-topo"><h2>Progresso</h2><span class="chip numeros">${total} de ${TOTAL_SESSOES}</span></div>
         <div class="barra" role="img" aria-label="${total} de ${TOTAL_SESSOES} sessões"><span style="width:${Math.min(100, (total / TOTAL_SESSOES) * 100)}%"></span></div>
-        <p class="secundario">${ultima ? `Última sessão: ${dataCurta(ultima.data)}.` : "Ainda não fez nenhuma sessão."} Se falhar um dia, pode fazer a sessão noutro dia da mesma semana.</p>
+        <p class="secundario">${estado.inicio ? `Início do programa: ${dataCurta(estado.inicio)}. ` : ""}${ultima ? `Última sessão: ${dataCurta(ultima.data)}.` : "Ainda não fez nenhuma sessão."} Se falhar um dia, pode fazer a sessão noutro dia da mesma semana.</p>
       </section>
 
       <section class="pilha">
@@ -91,7 +93,7 @@
         <p class="secundario">Sabemos que é repetitivo e que vai haver dias sem vontade. Nesses dias, fazer só parte da sessão já ajuda.</p>
       </section>
 
-      <a class="item" href="#instalar"><span class="item-num">↓</span><span class="item-txt"><strong>Instalar e usar sem internet</strong><span>Pôr a app no ecrã do telemóvel e guardar os vídeos</span></span><span class="seta" aria-hidden="true">›</span></a>
+      <a class="item" href="#instalar"><span class="item-num">↓</span><span class="item-txt"><strong>Instalar no telemóvel</strong><span>Pôr a app no ecrã principal, como uma app normal</span></span><span class="seta" aria-hidden="true">›</span></a>
 
       <section class="cartao-logo">
         <img src="icons/logo-completo.png" alt="João Martins, Osteopata" width="560" height="543">
@@ -250,6 +252,7 @@
     if (!estado.inicio) estado.inicio = agora;
     estado.sessoes.push({ data: agora, fase: sessao.fase.numero, dor, parcial: sessao.parcial });
     gravar();
+    if (participante()) enviar("sessao", { fase: sessao.fase.numero, dorComparada: dor, parcial: sessao.parcial });
     sessao.dor = dor;
     sessao.passo = "fim";
     desenhar();
@@ -283,13 +286,20 @@
 
   function vInstalar() {
     return `
-      <div class="pilha"><h1>Instalar e usar sem internet</h1></div>
+      <div class="pilha"><h1>Instalar no telemóvel</h1></div>
       <section class="cartao destaque">
         <h2>${instalada() ? "A app já está instalada" : "Pôr a app no ecrã do telemóvel"}</h2>
         ${pedidoInstalar && !instalada() ? `<button class="btn largo" id="instalar" type="button">Instalar app</button>` : ""}
         <div class="pilha"><h3>iPhone</h3><ol class="passos"><li>Abra este endereço no Safari.</li><li>Toque no botão Partilhar (o quadrado com a seta para cima).</li><li>Escolha “Adicionar ao ecrã principal” e confirme.</li></ol></div>
         <div class="pilha"><h3>Android</h3><ol class="passos"><li>Abra este endereço no Chrome.</li><li>Toque no menu ⋮ no canto superior direito.</li><li>Escolha “Instalar app” ou “Adicionar ao ecrã principal”.</li></ol></div>
       </section>
+      <p class="aviso-mini">Depois de instalada, a app abre a partir do ícone no ecrã, como qualquer outra. Os vídeos precisam de ligação à internet.</p>`;
+  }
+
+  // Página de gestão: só para o autor, sem ligação em nenhum menu (endereço #gestao).
+  function vGestao() {
+    return `
+      <div class="pilha"><p class="rotulo">Gestão</p><h1>Ferramentas do autor</h1><p class="secundario">Esta página não aparece nos menus da app.</p></div>
       <section class="cartao">
         <h2>Vídeos sem internet</h2>
         <p>Guarde os vídeos no telemóvel uma vez, com Wi-Fi, e depois pode fazer as sessões em qualquer sítio.</p>
@@ -350,6 +360,194 @@
     estadoVideos();
   }
 
+  // ---------- Estudo: adesão, consentimento, partilha e avaliação final ----------
+  // Só se partilham dados clínicos ligados a um código de participante. Nunca nome, contacto ou localização.
+  const REGIOES = { cervical: "Pescoço (cervical)", lombar: "Zona lombar" };
+  const PGIC = ["Muito pior", "Pior", "Ligeiramente pior", "Sem alterações", "Ligeiramente melhor", "Melhor", "Muito melhor"];
+  let inscricao = null;      // { passo: 1 | 2 | 3, codigo, regiao, dor, aceite }
+  let avaliacao = null;      // { dor, pgic }
+  let confirmarRetirada = false;
+
+  const participante = () => !!(estado.estudo && estado.estudo.ativo);
+  const diasDesdeInicioEstudo = () => estado.estudo ? Math.floor((meiaNoite(new Date()) - meiaNoite(estado.estudo.inicio)) / DIA) : 0;
+  const avaliacaoDisponivel = () => participante() && !estado.estudo.final && diasDesdeInicioEstudo() >= ESTUDO.diasAvaliacaoFinal;
+
+  function novoId() { return (window.crypto && crypto.randomUUID) ? crypto.randomUUID() : Date.now().toString(36) + Math.random().toString(36).slice(2); }
+
+  function enviar(tipo, dados) {
+    if (!estado.estudo) return;
+    if (!Array.isArray(estado.fila)) estado.fila = [];
+    estado.fila.push(Object.assign({
+      id: novoId(), codigo: estado.estudo.codigo, tipo, data: new Date().toISOString(),
+      semana: semanaReal(), regiao: estado.estudo.regiao, consentimento: estado.estudo.consentimento.versao, app: "v4"
+    }, dados));
+    gravar();
+    despacharFila();
+  }
+
+  let aDespachar = false;
+  async function despacharFila() {
+    if (aDespachar || !ESTUDO.endpoint || !navigator.onLine || !Array.isArray(estado.fila) || !estado.fila.length) return;
+    aDespachar = true;
+    try {
+      while (estado.fila.length) {
+        const reg = estado.fila[0];
+        // text/plain evita o pedido prévio (CORS) que o Google Apps Script não aceita.
+        await fetch(ESTUDO.endpoint, { method: "POST", mode: "no-cors", headers: { "Content-Type": "text/plain;charset=utf-8" }, body: JSON.stringify(reg) });
+        estado.fila.shift();
+        gravar();
+      }
+    } catch (e) { /* sem rede: tenta de novo mais tarde */ }
+    aDespachar = false;
+  }
+  window.addEventListener("online", despacharFila);
+
+  function escalaDor(id, valor) {
+    return `<div class="escala" role="radiogroup" aria-label="Dor de 0 a 10" id="${id}">${Array.from({ length: 11 }, (_, i) =>
+      `<button type="button" role="radio" aria-checked="${valor === i}" class="${valor === i ? "sel" : ""}" data-valor="${i}">${i}</button>`).join("")}</div>
+      <div class="escala-legenda"><span>0 · sem dor</span><span>10 · pior dor imaginável</span></div>`;
+  }
+
+  function vEstudo() {
+    if (participante()) {
+      const e = estado.estudo;
+      const pendentes = (estado.fila || []).length;
+      return `
+        <div class="pilha"><p class="rotulo">Estudo</p><h1>Participante ${esc(e.codigo)}</h1></div>
+        <section class="cartao destaque">
+          <p class="numeros">Início do programa: <strong>${dataCurta(e.inicio)}</strong> · ${diasDesdeInicioEstudo() + 1 > 84 ? "12 semanas concluídas" : `dia ${diasDesdeInicioEstudo() + 1} de 84`}</p>
+          <p class="numeros">Região principal: ${esc(REGIOES[e.regiao])} · dor inicial: ${e.dorInicial} em 10</p>
+          ${e.final ? `<p class="numeros">Avaliação final: dor ${e.final.dor} em 10 · ${esc(PGIC[e.final.pgic - 1])}</p>` : (avaliacaoDisponivel() ? "" : `<p class="secundario">A avaliação final fica disponível ao dia ${ESTUDO.diasAvaliacaoFinal}.</p>`)}
+          <p class="aviso-mini">${pendentes ? `${pendentes} registo(s) à espera de ligação para serem enviados.` : "Todos os registos foram enviados."}</p>
+        </section>
+        ${avaliacaoDisponivel() ? `<a class="btn largo" href="#avaliacao">Fazer a avaliação das 12 semanas</a>` : ""}
+        <section class="cartao">
+          <h2>O que é partilhado</h2>
+          <p>Só o seu código, as datas das sessões, a dor (0 a 10) e a impressão de melhoria. Nunca o nome, o contacto ou a localização.</p>
+          ${confirmarRetirada ? `
+            <div class="confirmar"><p><strong>Deixar de partilhar dados com o estudo?</strong> Pode continuar a usar a app. Os dados já enviados mantêm-se, a não ser que peça a sua eliminação ao investigador.</p>
+            <div class="linha-btns"><button class="btn" id="retirar-sim" type="button">Deixar de partilhar</button><button class="btn sec" id="retirar-nao" type="button">Cancelar</button></div></div>`
+          : `<button class="btn sec" id="retirar" type="button">Deixar de partilhar dados</button>`}
+        </section>`;
+    }
+
+    if (!inscricao) inscricao = { passo: 1, codigo: "", regiao: null, dor: null, aceite: false };
+    const passos = `<p class="rotulo">Participar no estudo · passo ${inscricao.passo} de 3</p>`;
+
+    if (inscricao.passo === 1) {
+      return `
+        <div class="pilha">${passos}<h1>O seu código de participante</h1>
+        <p class="secundario">Recebeu-o na consulta, quando aceitou participar. Se não participa no estudo, pode usar a app normalmente sem este passo.</p></div>
+        <section class="cartao">
+          <label class="rotulo" for="codigo">Código</label>
+          <input id="codigo" class="campo" type="text" inputmode="text" autocomplete="off" autocapitalize="characters" placeholder="PZ001" value="${esc(inscricao.codigo)}" maxlength="10">
+          <p class="aviso-mini" id="erro-codigo" hidden>O código tem de ter o formato PZ seguido de três algarismos, por exemplo PZ001.</p>
+          <button class="btn largo" id="seguinte1" type="button">Continuar</button>
+        </section>`;
+    }
+
+    if (inscricao.passo === 2) {
+      return `
+        <div class="pilha">${passos}<h1>Consentimento para partilhar dados</h1></div>
+        <section class="cartao">
+          <p>Este programa faz parte de um estudo de doutoramento da Faculdade de Motricidade Humana, da Universidade de Lisboa, conduzido por João Martins, osteopata.</p>
+          <h3>O que é partilhado</h3>
+          <ul class="erros"><li>O código ${esc(inscricao.codigo)}.</li><li>As datas das sessões feitas.</li><li>A dor, de 0 a 10, no início e ao fim de 12 semanas, e se a dor ficou melhor, igual ou pior depois de cada sessão.</li><li>A impressão de melhoria no fim do programa.</li></ul>
+          <h3>O que nunca é partilhado</h3>
+          <ul class="erros"><li>Nome, contacto, morada, localização ou qualquer outro dado pessoal.</li></ul>
+          <h3>Os seus direitos</h3>
+          <ul class="erros"><li>Os dados são usados apenas para investigação, em forma codificada.</li><li>Pode deixar de partilhar a qualquer momento, sem qualquer consequência para o seu acompanhamento.</li><li>Pode pedir ao investigador a eliminação dos dados já enviados.</li></ul>
+          <label class="aceitar"><input type="checkbox" id="aceito" ${inscricao.aceite ? "checked" : ""}> <span>Assinei o consentimento informado na consulta e aceito partilhar estes dados clínicos com o estudo.</span></label>
+          <div class="linha-btns"><button class="btn" id="seguinte2" type="button" ${inscricao.aceite ? "" : "disabled"}>Aceito e continuo</button><button class="btn sec" id="voltar1" type="button">Voltar</button></div>
+        </section>`;
+    }
+
+    return `
+      <div class="pilha">${passos}<h1>Como está hoje</h1></div>
+      <section class="cartao">
+        <h3>Onde tem mais dor?</h3>
+        <div class="linha-btns">${Object.entries(REGIOES).map(([k, v]) => `<button type="button" class="btn sec${inscricao.regiao === k ? " sel" : ""}" data-regiao="${k}" aria-pressed="${inscricao.regiao === k}">${v}</button>`).join("")}</div>
+        <h3>Dor média nessa zona nos últimos 7 dias</h3>
+        ${escalaDor("dor-inicial", inscricao.dor)}
+        <button class="btn largo" id="concluir-inscricao" type="button" ${inscricao.regiao && inscricao.dor !== null ? "" : "disabled"}>Começar o programa</button>
+      </section>`;
+  }
+
+  function ligarEstudo() {
+    const q = (id) => document.getElementById(id);
+    if (q("seguinte1")) q("seguinte1").onclick = () => {
+      const v = q("codigo").value.trim().toUpperCase();
+      if (!ESTUDO.padraoCodigo.test(v)) { q("erro-codigo").hidden = false; return; }
+      inscricao.codigo = v; inscricao.passo = 2; desenhar();
+    };
+    if (q("aceito")) q("aceito").onchange = (e) => { inscricao.aceite = e.target.checked; q("seguinte2").disabled = !inscricao.aceite; };
+    if (q("voltar1")) q("voltar1").onclick = () => { inscricao.passo = 1; desenhar(); };
+    if (q("seguinte2")) q("seguinte2").onclick = () => { if (inscricao.aceite) { inscricao.passo = 3; desenhar(); } };
+    vista.querySelectorAll("[data-regiao]").forEach((b) => (b.onclick = () => { inscricao.regiao = b.dataset.regiao; desenhar(); }));
+    vista.querySelectorAll("#dor-inicial [data-valor]").forEach((b) => (b.onclick = () => { inscricao.dor = +b.dataset.valor; desenhar(); }));
+    if (q("concluir-inscricao")) q("concluir-inscricao").onclick = () => {
+      const agora = new Date().toISOString();
+      estado.estudo = { codigo: inscricao.codigo, ativo: true, inicio: agora, regiao: inscricao.regiao, dorInicial: inscricao.dor,
+        consentimento: { versao: ESTUDO.consentimentoVersao, data: agora }, final: null };
+      if (!estado.inicio) estado.inicio = agora;
+      gravar();
+      enviar("inicio", { dor: inscricao.dor });
+      inscricao = null;
+      location.hash = "#inicio";
+    };
+    if (q("retirar")) q("retirar").onclick = () => { confirmarRetirada = true; desenhar(); };
+    if (q("retirar-nao")) q("retirar-nao").onclick = () => { confirmarRetirada = false; desenhar(); };
+    if (q("retirar-sim")) q("retirar-sim").onclick = () => { enviar("retirada", {}); estado.estudo.ativo = false; confirmarRetirada = false; gravar(); location.hash = "#inicio"; };
+  }
+
+  function vAvaliacao() {
+    if (!participante()) return vEstudo();
+    const e = estado.estudo;
+    if (e.final) {
+      const dif = e.dorInicial - e.final.dor;
+      return `
+        <section class="cartao destaque">
+          <p class="rotulo">Avaliação das 12 semanas</p>
+          <h1>Obrigado por ter completado o programa.</h1>
+          <p class="numeros">Dor no início: <strong>${e.dorInicial}</strong> em 10 · agora: <strong>${e.final.dor}</strong> em 10.</p>
+          <p>${dif > 0 ? `A sua dor baixou ${dif} ${dif === 1 ? "ponto" : "pontos"}.` : dif === 0 ? "A sua dor manteve-se igual." : "A sua dor aumentou. Fale com o profissional que o acompanha."}</p>
+        </section>
+        <a class="btn largo" href="#inicio">Voltar ao início</a>`;
+    }
+    if (!avaliacaoDisponivel()) return `<section class="cartao"><h1>Avaliação das 12 semanas</h1><p>Fica disponível ao dia ${ESTUDO.diasAvaliacaoFinal} do programa. Hoje é o dia ${diasDesdeInicioEstudo() + 1}.</p></section>`;
+    if (!avaliacao) avaliacao = { dor: null, pgic: null };
+    return `
+      <div class="pilha"><p class="rotulo">Avaliação das 12 semanas</p><h1>Como está agora</h1></div>
+      <section class="cartao">
+        <h3>Dor média na zona ${e.regiao === "cervical" ? "do pescoço" : "lombar"} nos últimos 7 dias</h3>
+        ${escalaDor("dor-final", avaliacao.dor)}
+      </section>
+      <section class="cartao">
+        <h3>Desde que começou o programa, como descreve a mudança na sua condição?</h3>
+        <div class="opcoes-pgic">${PGIC.map((t, i) => `<button type="button" class="btn sec${avaliacao.pgic === i + 1 ? " sel" : ""}" data-pgic="${i + 1}" aria-pressed="${avaliacao.pgic === i + 1}">${t}</button>`).join("")}</div>
+      </section>
+      <button class="btn largo" id="concluir-avaliacao" type="button" ${avaliacao.dor !== null && avaliacao.pgic ? "" : "disabled"}>Enviar avaliação</button>`;
+  }
+
+  function ligarAvaliacao() {
+    vista.querySelectorAll("#dor-final [data-valor]").forEach((b) => (b.onclick = () => { avaliacao.dor = +b.dataset.valor; desenhar(); }));
+    vista.querySelectorAll("[data-pgic]").forEach((b) => (b.onclick = () => { avaliacao.pgic = +b.dataset.pgic; desenhar(); }));
+    const c = document.getElementById("concluir-avaliacao");
+    if (c) c.onclick = () => {
+      estado.estudo.final = { data: new Date().toISOString(), dor: avaliacao.dor, pgic: avaliacao.pgic };
+      gravar();
+      enviar("final", { dor: avaliacao.dor, pgic: avaliacao.pgic });
+      avaliacao = null;
+      desenhar(); window.scrollTo(0, 0);
+    };
+  }
+
+  function cartaoEstudoInicio() {
+    if (avaliacaoDisponivel()) return `<a class="item destaque-item" href="#avaliacao"><span class="item-num">✓</span><span class="item-txt"><strong>Avaliação das 12 semanas</strong><span>Dois minutos: a sua dor e a sua impressão de melhoria</span></span><span class="seta" aria-hidden="true">›</span></a>`;
+    if (participante()) return `<a class="item" href="#estudo"><span class="item-num">ID</span><span class="item-txt"><strong>Participante ${esc(estado.estudo.codigo)}</strong><span>Início a ${dataCurta(estado.estudo.inicio)} · dados partilhados com o estudo</span></span><span class="seta" aria-hidden="true">›</span></a>`;
+    return `<a class="item" href="#estudo"><span class="item-num">ID</span><span class="item-txt"><strong>Participa no estudo?</strong><span>Introduza o código que recebeu na consulta</span></span><span class="seta" aria-hidden="true">›</span></a>`;
+  }
+
   // ---------- Navegação ----------
   function rotaAtual() { return (location.hash || "#inicio").slice(1) || "inicio"; }
 
@@ -362,6 +560,9 @@
     else if (r === "sessao") { html = vSessao(); separador = "sessao"; }
     else if (r === "seguranca") { html = vSeguranca(); separador = "seguranca"; }
     else if (r === "instalar") { html = vInstalar(); separador = "inicio"; }
+    else if (r === "gestao") { html = vGestao(); separador = ""; }
+    else if (r === "estudo") { html = vEstudo(); separador = "inicio"; }
+    else if (r === "avaliacao") { html = vAvaliacao(); separador = "inicio"; }
     else { html = vInicio(); separador = "inicio"; }
     vista.innerHTML = html;
     document.querySelectorAll("[data-nav]").forEach((a) => {
@@ -369,11 +570,14 @@
     });
     ligarVideos();
     if (r === "sessao") ligarSessao();
-    if (r === "instalar") ligarInstalar();
+    if (r === "instalar" || r === "gestao") ligarInstalar();
+    if (r === "estudo") ligarEstudo();
+    if (r === "avaliacao") ligarAvaliacao();
   }
 
-  window.addEventListener("hashchange", () => { confirmarApagar = false; if (sessao && sessao.passo === "fim") sessao = null; desenhar(); window.scrollTo(0, 0); vista.focus({ preventScroll: true }); });
+  window.addEventListener("hashchange", () => { confirmarApagar = false; confirmarRetirada = false; if (sessao && sessao.passo === "fim") sessao = null; desenhar(); window.scrollTo(0, 0); vista.focus({ preventScroll: true }); });
   desenhar();
+  despacharFila();
 
   if ("serviceWorker" in navigator) {
     window.addEventListener("load", () => navigator.serviceWorker.register("./sw.js").catch(() => {}));

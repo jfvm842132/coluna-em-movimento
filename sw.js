@@ -1,6 +1,6 @@
 // Service worker: guarda a app para funcionar sem internet
 // e serve os vídeos guardados (com suporte a pedidos parciais, necessários no iPhone).
-const VERSAO = "v2";
+const VERSAO = "v4";
 const CACHE_APP = "app-" + VERSAO;
 const CACHE_VIDEOS = "videos-v1";
 const FICHEIROS_APP = [
@@ -9,6 +9,7 @@ const FICHEIROS_APP = [
   "./app.css",
   "./app.js",
   "./exercicios.js",
+  "./config.js",
   "./manifest.webmanifest",
   "./icons/icon-192.png",
   "./icons/icon-512.png",
