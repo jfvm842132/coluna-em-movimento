@@ -548,6 +548,94 @@
     return `<a class="item" href="#estudo"><span class="item-num">ID</span><span class="item-txt"><strong>Participa no estudo?</strong><span>Introduza o código que recebeu na consulta</span></span><span class="seta" aria-hidden="true">›</span></a>`;
   }
 
+  // ---------- Perguntas: respostas automáticas com base em fontes científicas ----------
+  const EXEMPLOS = [
+    "Tenho a zona inchada, vermelha e quente: ponho gelo ou calor?",
+    "Posso treinar com dores musculares do treino de ontem?",
+    "Depois do tratamento fiquei dorido. É normal?",
+    "Com dor lombar é melhor repousar ou mexer-me?"
+  ];
+  const conversa = [];     // [{ pergunta, resposta, fontes, erro }]  só em memória, não é guardada
+  let aPerguntar = false;
+  let rascunho = "";
+
+  function idDispositivo() {
+    try {
+      let id = localStorage.getItem("coluna-dispositivo");
+      if (!id) { id = novoId(); localStorage.setItem("coluna-dispositivo", id); }
+      return id;
+    } catch (e) { return "sem-armazenamento"; }
+  }
+
+  // Converte o texto da resposta (parágrafos, listas com "-", **negrito**) em HTML seguro.
+  function formatarResposta(t) {
+    const linhas = esc(t).replace(/\*\*(.+?)\*\*/g, "<strong>$1</strong>").split(/\n/);
+    let html = "", lista = false;
+    linhas.forEach((l) => {
+      const m = /^\s*[-•*]\s+(.*)$/.exec(l);
+      if (m) { if (!lista) { html += "<ul>"; lista = true; } html += `<li>${m[1]}</li>`; return; }
+      if (lista) { html += "</ul>"; lista = false; }
+      const s = l.replace(/^#+\s*/, "").trim();
+      if (s) html += `<p>${s}</p>`;
+    });
+    if (lista) html += "</ul>";
+    return html;
+  }
+
+  function vPerguntas() {
+    const ativo = !!ESTUDO.endpoint;
+    const itens = conversa.map((c) => `
+      <div class="bolha-p">${esc(c.pergunta)}</div>
+      ${c.erro ? `<div class="bolha-r erro"><p>${esc(c.erro)}</p></div>`
+        : c.resposta ? `<div class="bolha-r">${formatarResposta(c.resposta)}
+            ${c.fontes && c.fontes.length ? `<div class="fontes"><strong>Fontes</strong><ol>${c.fontes.map((f) => `<li><a href="${esc(f.url)}" target="_blank" rel="noopener">${esc(f.titulo)}</a></li>`).join("")}</ol></div>` : ""}</div>`
+        : `<div class="bolha-r"><p class="a-pensar">A pesquisar a evidência científica… pode demorar até um minuto.</p></div>`}`).join("");
+    return `
+      <div class="pilha"><h1>Perguntas</h1>
+      <p class="secundario">Tire dúvidas sobre dor, inflamação, calor ou frio, exercício e o que pode ou não fazer. As respostas são geradas automaticamente por inteligência artificial, com base em fontes científicas.</p></div>
+      <section class="cartao alerta">
+        <p class="rotulo">Antes de perguntar</p>
+        <ul class="erros"><li>É informação geral: não substitui a consulta nem faz diagnósticos.</li><li>Não escreva o seu nome nem outros dados pessoais.</li><li>Em emergência ligue <strong>112</strong>. Para aconselhamento, SNS 24: <strong>808 24 24 24</strong>.</li></ul>
+      </section>
+      ${conversa.length ? `<div class="conversa">${itens}</div>` : `<div class="pilha"><p class="rotulo">Exemplos</p><div class="exemplos">${EXEMPLOS.map((e, i) => `<button type="button" class="exemplo" data-exemplo="${i}">${esc(e)}</button>`).join("")}</div></div>`}
+      ${ativo ? `
+        <section class="cartao">
+          <label class="rotulo" for="pergunta">A sua pergunta</label>
+          <textarea id="pergunta" class="caixa-pergunta" maxlength="600" placeholder="Escreva aqui a sua dúvida…" ${aPerguntar ? "disabled" : ""}>${esc(rascunho)}</textarea>
+          <button class="btn largo" id="enviar-pergunta" type="button" ${aPerguntar ? "disabled" : ""}>${aPerguntar ? "A responder…" : "Perguntar"}</button>
+        </section>` : `<section class="cartao"><p>As perguntas ainda não estão disponíveis.</p></section>`}`;
+  }
+
+  async function perguntar(texto) {
+    texto = texto.trim();
+    if (texto.length < 5 || aPerguntar) return;
+    const item = { pergunta: texto };
+    conversa.push(item);
+    aPerguntar = true; rascunho = "";
+    desenhar();
+    const ctrl = new AbortController();
+    const limite = setTimeout(() => ctrl.abort(), 120000);
+    try {
+      const r = await fetch(ESTUDO.endpoint, { method: "POST", body: JSON.stringify({ acao: "pergunta", pergunta: texto, dispositivo: idDispositivo() }), signal: ctrl.signal });
+      const d = await r.json();
+      if (d.ok) { item.resposta = d.resposta; item.fontes = d.fontes || []; }
+      else item.erro = d.erro || "Não foi possível responder agora. Tente daqui a pouco.";
+    } catch (e) {
+      item.erro = navigator.onLine ? "Não foi possível responder agora. Tente daqui a pouco." : "Sem ligação à internet. Ligue-se e tente outra vez.";
+    }
+    clearTimeout(limite);
+    aPerguntar = false;
+    if (rotaAtual() === "perguntas") { desenhar(); const u = vista.querySelectorAll(".bolha-r"); if (u.length) u[u.length - 1].scrollIntoView({ block: "start" }); }
+  }
+
+  function ligarPerguntas() {
+    const caixa = document.getElementById("pergunta");
+    if (caixa) caixa.oninput = (e) => { rascunho = e.target.value; };
+    const b = document.getElementById("enviar-pergunta");
+    if (b) b.onclick = () => perguntar(caixa.value);
+    vista.querySelectorAll("[data-exemplo]").forEach((x) => (x.onclick = () => perguntar(EXEMPLOS[+x.dataset.exemplo])));
+  }
+
   // ---------- Navegação ----------
   function rotaAtual() { return (location.hash || "#inicio").slice(1) || "inicio"; }
 
@@ -562,6 +650,7 @@
     else if (r === "instalar") { html = vInstalar(); separador = "inicio"; }
     else if (r === "gestao") { html = vGestao(); separador = ""; }
     else if (r === "estudo") { html = vEstudo(); separador = "inicio"; }
+    else if (r === "perguntas") { html = vPerguntas(); separador = "perguntas"; }
     else if (r === "avaliacao") { html = vAvaliacao(); separador = "inicio"; }
     else { html = vInicio(); separador = "inicio"; }
     vista.innerHTML = html;
@@ -572,6 +661,7 @@
     if (r === "sessao") ligarSessao();
     if (r === "instalar" || r === "gestao") ligarInstalar();
     if (r === "estudo") ligarEstudo();
+    if (r === "perguntas") ligarPerguntas();
     if (r === "avaliacao") ligarAvaliacao();
   }
 
