@@ -91,7 +91,12 @@
         <p class="secundario">Sabemos que é repetitivo e que vai haver dias sem vontade. Nesses dias, fazer só parte da sessão já ajuda.</p>
       </section>
 
-      <a class="item" href="#instalar"><span class="item-num">↓</span><span class="item-txt"><strong>Instalar e usar sem internet</strong><span>Pôr a app no ecrã do telemóvel e guardar os vídeos</span></span><span class="seta" aria-hidden="true">›</span></a>`;
+      <a class="item" href="#instalar"><span class="item-num">↓</span><span class="item-txt"><strong>Instalar e usar sem internet</strong><span>Pôr a app no ecrã do telemóvel e guardar os vídeos</span></span><span class="seta" aria-hidden="true">›</span></a>
+
+      <section class="cartao-logo">
+        <img src="icons/logo-completo.png" alt="João Martins, Osteopata" width="560" height="543">
+        <p>Programa criado por João Martins, osteopata.</p>
+      </section>`;
   }
 
   function vExercicios() {

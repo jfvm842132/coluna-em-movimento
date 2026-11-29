@@ -1,6 +1,6 @@
 // Service worker: guarda a app para funcionar sem internet
 // e serve os vídeos guardados (com suporte a pedidos parciais, necessários no iPhone).
-const VERSAO = "v1";
+const VERSAO = "v2";
 const CACHE_APP = "app-" + VERSAO;
 const CACHE_VIDEOS = "videos-v1";
 const FICHEIROS_APP = [
@@ -12,7 +12,9 @@ const FICHEIROS_APP = [
   "./manifest.webmanifest",
   "./icons/icon-192.png",
   "./icons/icon-512.png",
-  "./icons/apple-touch-icon.png"
+  "./icons/apple-touch-icon.png",
+  "./icons/logo-emblema.png",
+  "./icons/logo-completo.png"
 ];
 
 self.addEventListener("install", (e) => {

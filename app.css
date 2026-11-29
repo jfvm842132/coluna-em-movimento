@@ -1,29 +1,31 @@
 /* Layout: coluna única pensada para o telemóvel, com navegação fixa em baixo. */
 :root {
-  --bg: #F2F5F4;
+  --bg: #F3F7F8;
   --surface: #FFFFFF;
-  --soft: #E3EFEB;
-  --ink: #15262B;
-  --muted: #55676B;
-  --line: #D6E0DE;
-  --accent: #0E7C66;
+  --soft: #E1F1F0;
+  --ink: #14294A;
+  --muted: #52647A;
+  --line: #D5E2E6;
+  --accent: #1B4A7A;
   --accent-ink: #FFFFFF;
+  --teal: #1D7F7B;
   --warn: #A84A22;
   --warn-soft: #F7E6DD;
+  --logo-bg: #FFFFFF;
   --font: system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
   --radius: 14px;
   color-scheme: light;
 }
 @media (prefers-color-scheme: dark) {
   :root:not([data-theme="light"]) {
-    --bg: #0F1A1C; --surface: #172427; --soft: #1C3230; --ink: #E5EEEC; --muted: #9CB0AC;
-    --line: #2A3B3D; --accent: #3FC1A3; --accent-ink: #0B1716; --warn: #F0A07A; --warn-soft: #3A2620;
+    --bg: #0E1822; --surface: #152331; --soft: #173238; --ink: #E4EDF3; --muted: #9DB0BF;
+    --line: #26394A; --accent: #5CC4BE; --accent-ink: #0B1620; --teal: #5CC4BE; --warn: #F0A07A; --warn-soft: #3A2620;
     color-scheme: dark;
   }
 }
 :root[data-theme="dark"] {
-  --bg: #0F1A1C; --surface: #172427; --soft: #1C3230; --ink: #E5EEEC; --muted: #9CB0AC;
-  --line: #2A3B3D; --accent: #3FC1A3; --accent-ink: #0B1716; --warn: #F0A07A; --warn-soft: #3A2620;
+  --bg: #0E1822; --surface: #152331; --soft: #173238; --ink: #E4EDF3; --muted: #9DB0BF;
+  --line: #26394A; --accent: #5CC4BE; --accent-ink: #0B1620; --teal: #5CC4BE; --warn: #F0A07A; --warn-soft: #3A2620;
   color-scheme: dark;
 }
 
@@ -55,11 +57,10 @@ a { color: var(--accent); }
   padding: 12px max(16px, env(safe-area-inset-right, 0px)) 12px max(16px, env(safe-area-inset-left, 0px));
 }
 .marca { display: inline-flex; align-items: center; gap: 10px; color: var(--ink); text-decoration: none; font-weight: 700; }
-.marca-icone { display: inline-flex; flex-direction: column; gap: 2px; padding: 5px 7px; background: var(--accent); border-radius: 8px; }
-.marca-icone i { display: block; width: 12px; height: 4px; border-radius: 2px; background: var(--accent-ink); }
-.marca-icone i:nth-child(2) { margin-left: 2px; }
-.marca-icone i:nth-child(3) { margin-left: 3px; }
-.marca-icone i:nth-child(4) { margin-left: 1px; }
+.marca-logo { width: 34px; height: 34px; border-radius: 50%; display: block; }
+.cartao-logo { background: var(--logo-bg); border: 1px solid var(--line); border-radius: var(--radius); padding: 20px 18px; display: flex; flex-direction: column; align-items: center; gap: 10px; text-align: center; }
+.cartao-logo img { width: 200px; max-width: 70%; height: auto; }
+.cartao-logo p { color: #14294A; font-size: 0.9rem; }
 
 .vista {
   max-width: 640px; margin: 0 auto;
