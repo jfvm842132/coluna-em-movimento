@@ -272,7 +272,7 @@ function responderPergunta(d) {
 // Alternativa gratuita: Google Gemini (chave em aistudio.google.com/apikey). Usa a pesquisa do Google para as fontes.
 function responderComGemini(pergunta, chave) {
   const modelo = PropertiesService.getScriptProperties().getProperty('GEMINI_MODEL');
-  const modelos = modelo ? [modelo] : ['gemini-2.5-flash', 'gemini-2.5-flash-lite', 'gemini-flash-latest'];
+  const modelos = modelo ? [modelo] : ['gemini-3.5-flash-lite', 'gemini-3.5-flash', 'gemini-flash-lite-latest', 'gemini-flash-latest'];
   let cand = null, ultimo = '';
   // Tenta cada modelo, primeiro com pesquisa do Google (fontes) e depois sem, até haver quota.
   for (let m = 0; m < modelos.length && !cand; m++) {
