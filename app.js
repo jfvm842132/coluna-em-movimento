@@ -93,6 +93,20 @@
 
   // ---------- Vistas ----------
   function vInicio() {
+    if (emEspera()) {
+      return `
+        <section class="cartao hero">
+          ${ILU.hero()}
+          <p class="rotulo">${T("Estudo · lista de espera", "Study · waiting list")}</p>
+          <h1>${T("Está na lista de espera", "You are on the waiting list")}</h1>
+          <p>${T("O programa abre ao fim das 12 semanas, depois da avaliação final.", "The programme opens after 12 weeks, once the final assessment is done.")}</p>
+          <p class="secundario numeros">${T(`Dia ${diasDesdeInicioEstudo() + 1} de 84`, `Day ${diasDesdeInicioEstudo() + 1} of 84`)}</p>
+        </section>
+        ${cartaoEstudoInicio()}
+        <section class="cartao"><h2>${T("Entretanto", "In the meantime")}</h2><p>${T("Continue a sua vida normal. Se começar outro tratamento ou programa de exercício para a coluna, diga-o ao investigador.", "Carry on with your normal life. If you start another treatment or exercise programme for your spine, tell the investigator.")}</p></section>
+        <a class="item" href="#seguranca"><span class="item-num com-ilu">${ILU.sec("escudo")}</span><span class="item-txt"><strong>${T("Segurança", "Safety")}</strong><span>${T("Quando procurar ajuda", "When to seek help")}</span></span><span class="seta" aria-hidden="true">›</span></a>
+        <section class="cartao-logo"><img src="icons/logo-completo.png" alt="João Martins, Osteopata" width="560" height="543"><p>${T("Programa criado por João Martins, osteopata.", "Programme created by João Martins, osteopath.")}</p></section>`;
+    }
     const s = semanaPrograma();
     const fase = faseDaSemana(s);
     const nesta = sessoesNaSemana(s);
@@ -373,7 +387,7 @@
     if (!estado.inicio) estado.inicio = agora;
     estado.sessoes.push({ data: agora, fase: sessao.fase.numero, dor, parcial: sessao.parcial });
     gravar();
-    if (participante()) enviar("sessao", { fase: sessao.fase.numero, dorComparada: dor, parcial: sessao.parcial });
+    if (participante() && !emEspera()) enviar("sessao", { fase: sessao.fase.numero, dorComparada: dor, parcial: sessao.parcial });
     sessao.dor = dor;
     sessao.passo = "fim";
     desenhar();
@@ -602,10 +616,37 @@
   ];
   const pgicNome = (i) => T(PGIC[i][0], PGIC[i][1]);
   let inscricao = null;      // { passo: 1 | 2 | 3, codigo, regiao, dor, aceite }
-  let avaliacao = null;      // { dor, pgic }
+  let avaliacao = null;      // { dor, pgic, resp }
+  let avaliacao6 = null;     // { dor, resp }
   let confirmarRetirada = false;
 
   const participante = () => !!(estado.estudo && estado.estudo.ativo);
+  const emEspera = () => participante() && estado.estudo.grupo === "espera" && !estado.estudo.final;
+  const intermediaDisponivel = () => participante() && !estado.estudo.intermedia && diasDesdeInicioEstudo() >= 36;
+
+  // Escalas definidas em escalas.js (para cada momento e região)
+  function escalasPara(momento, regiao) {
+    return (typeof ESCALAS === "undefined" ? [] : ESCALAS).filter((e) => e.momentos.indexOf(momento) >= 0 && (!e.regiao || e.regiao === regiao));
+  }
+  function htmlEscalas(lista, resp) {
+    return lista.map((e) => `
+      <section class="cartao">
+        <h3>${esc(T(e.nome.pt, e.nome.en))}</h3>
+        ${e.instrucao ? `<p class="secundario">${esc(T(e.instrucao.pt, e.instrucao.en))}</p>` : ""}
+        ${e.itens.map((it, i) => `
+          <div class="pilha"><p><strong>${i + 1}.</strong> ${esc(T(it.pt, it.en))}</p>
+          <div class="opcoes-pgic">${e.opcoes.map((o) => `<button type="button" class="btn sec${(resp[e.id] || [])[i] === o.v ? " sel" : ""}" data-esc="${e.id}" data-item="${i}" data-v="${o.v}" aria-pressed="${(resp[e.id] || [])[i] === o.v}">${esc(T(o.pt, o.en))}</button>`).join("")}</div></div>`).join("")}
+      </section>`).join("");
+  }
+  const escalasCompletas = (lista, resp) => lista.every((e) => e.itens.every((_, i) => (resp[e.id] || [])[i] !== undefined));
+  function ligarEscalas(resp) {
+    vista.querySelectorAll("[data-esc]").forEach((b) => (b.onclick = () => {
+      const id = b.dataset.esc;
+      if (!resp[id]) resp[id] = [];
+      resp[id][+b.dataset.item] = +b.dataset.v;
+      const y = window.scrollY; desenhar(); window.scrollTo(0, y);
+    }));
+  }
   const diasDesdeInicioEstudo = () => estado.estudo ? Math.floor((meiaNoite(new Date()) - meiaNoite(estado.estudo.inicio)) / DIA) : 0;
   const avaliacaoDisponivel = () => participante() && !estado.estudo.final && diasDesdeInicioEstudo() >= ESTUDO.diasAvaliacaoFinal;
 
@@ -653,6 +694,7 @@
         <div class="pilha"><p class="rotulo">${T("Estudo", "Study")}</p><h1>${T("Participante", "Participant")} ${esc(e.codigo)}</h1></div>
         <section class="cartao destaque">
           <p class="numeros">${T("Início do programa:", "Programme start:")} <strong>${dataCurta(e.inicio)}</strong> · ${diasDesdeInicioEstudo() + 1 > 84 ? T("12 semanas concluídas", "12 weeks completed") : T(`dia ${diasDesdeInicioEstudo() + 1} de 84`, `day ${diasDesdeInicioEstudo() + 1} of 84`)}</p>
+          <p class="numeros">${T("Grupo:", "Group:")} ${e.grupo === "espera" ? T("lista de espera", "waiting list") : T("programa", "programme")}</p>
           <p class="numeros">${T("Região principal:", "Main region:")} ${esc(regiaoNome(e.regiao))} · ${T("dor inicial:", "initial pain:")} ${e.dorInicial} ${T("em 10", "out of 10")}</p>
           ${e.final ? `<p class="numeros">${T("Avaliação final: dor", "Final assessment: pain")} ${e.final.dor} ${T("em 10", "out of 10")} · ${esc(pgicNome(e.final.pgic - 1))}</p>` : (avaliacaoDisponivel() ? "" : `<p class="secundario">${T(`A avaliação final fica disponível ao dia ${ESTUDO.diasAvaliacaoFinal}.`, `The final assessment becomes available on day ${ESTUDO.diasAvaliacaoFinal}.`)}</p>`)}
           <p class="aviso-mini">${pendentes ? T(`${pendentes} registo(s) à espera de ligação para serem enviados.`, `${pendentes} record(s) waiting for a connection to be sent.`) : T("Todos os registos foram enviados.", "All records have been sent.")}</p>
@@ -668,7 +710,7 @@
         </section>`;
     }
 
-    if (!inscricao) inscricao = { passo: 1, codigo: "", regiao: null, dor: null, aceite: false };
+    if (!inscricao) inscricao = { passo: 1, codigo: "", regiao: null, dor: null, aceite: false, resp: {}, a: false, erro: "" };
     const passos = `<p class="rotulo">${T("Participar no estudo · passo", "Take part in the study · step")} ${inscricao.passo} ${T("de", "of")} 3</p>`;
 
     if (inscricao.passo === 1) {
@@ -700,6 +742,8 @@
         </section>`;
     }
 
+    const lista = escalasPara("inicio", inscricao.regiao);
+    const pronto = inscricao.regiao && inscricao.dor !== null && escalasCompletas(lista, inscricao.resp) && !inscricao.a;
     return `
       <div class="pilha">${passos}<h1>${T("Como está hoje", "How you are today")}</h1></div>
       <section class="cartao">
@@ -707,8 +751,69 @@
         <div class="linha-btns">${Object.keys(REGIOES).map((k) => `<button type="button" class="btn sec${inscricao.regiao === k ? " sel" : ""}" data-regiao="${k}" aria-pressed="${inscricao.regiao === k}">${regiaoNome(k)}</button>`).join("")}</div>
         <h3>${T("Dor média nessa zona nos últimos 7 dias", "Average pain in that area over the last 7 days")}</h3>
         ${escalaDor("dor-inicial", inscricao.dor)}
-        <button class="btn largo" id="concluir-inscricao" type="button" ${inscricao.regiao && inscricao.dor !== null ? "" : "disabled"}>${T("Começar o programa", "Start the programme")}</button>
+      </section>
+      ${htmlEscalas(lista, inscricao.resp)}
+      <section class="cartao destaque">
+        <p>${T("No fim, a app pede o seu grupo: programa já, ou lista de espera de 12 semanas. O grupo é sorteado, 1 para 1, e nem você nem o investigador o escolhem.", "At the end, the app asks for your group: programme now, or a 12-week waiting list. The group is drawn at random, 1 to 1, and neither you nor the investigator chooses it.")}</p>
+        ${inscricao.erro ? `<p class="aviso-mini" role="alert"><strong>${esc(inscricao.erro)}</strong></p>` : ""}
+        <button class="btn largo" id="concluir-inscricao" type="button" ${pronto ? "" : "disabled"}>${inscricao.a ? T("A contactar o sorteio…", "Contacting the draw…") : T("Pedir o meu grupo", "Get my group")}</button>
       </section>`;
+  }
+
+  function vGrupo() {
+    if (!participante()) return vEstudo();
+    const prog = estado.estudo.grupo === "programa";
+    return `
+      <section class="cartao destaque centro">
+        ${ILU.festa()}
+        <p class="rotulo">${T("O seu grupo", "Your group")}</p>
+        <h1>${prog ? T("Programa já", "Programme now") : T("Lista de espera", "Waiting list")}</h1>
+        <p>${prog
+          ? T("Pode começar o programa já: 4 sessões por semana, de 15 a 20 minutos, durante 12 semanas.", "You can start the programme now: 4 sessions a week, 15 to 20 minutes each, for 12 weeks.")
+          : T("O programa abre ao fim de 12 semanas, depois da avaliação final. Até lá, continue a sua vida normal e não comece outro programa de exercício para a coluna.", "The programme opens after 12 weeks, once the final assessment is done. Until then, carry on with your normal life and do not start another exercise programme for your spine.")}</p>
+      </section>
+      <p class="aviso-mini">${T("Foi sorteado, 1 para 1. Nem você nem o investigador escolheram.", "You were drawn at random, 1 to 1. Neither you nor the investigator chose.")}</p>
+      <a class="btn largo" href="#inicio">${prog ? T("Ir para o programa", "Go to the programme") : T("Continuar", "Continue")}</a>`;
+  }
+
+  function vEspera() {
+    return `
+      <section class="cartao destaque centro">
+        <div class="tit-ilu centro">${ILU.sec("escolha")}<h2>${T("Está na lista de espera", "You are on the waiting list")}</h2></div>
+        <p>${T("O programa de exercícios abre ao fim de 12 semanas, depois da avaliação final, que fica disponível ao dia", "The exercise programme opens after 12 weeks, once the final assessment is done. It becomes available on day")} ${ESTUDO.diasAvaliacaoFinal}. ${T(`Hoje é o dia ${diasDesdeInicioEstudo() + 1}.`, `Today is day ${diasDesdeInicioEstudo() + 1}.`)}</p>
+        <p class="secundario">${T("Até lá, continue a sua vida normal. Se começar outro tratamento ou programa de exercício para a coluna, diga-o ao investigador.", "Until then, carry on with your normal life. If you start another treatment or exercise programme for your spine, tell the investigator.")}</p>
+      </section>
+      <a class="btn largo" href="#inicio">${T("Voltar ao início", "Back to home")}</a>`;
+  }
+
+  function vIntermedia() {
+    if (!participante()) return vEstudo();
+    const e = estado.estudo;
+    if (e.intermedia) return `<section class="cartao destaque"><h1>${T("Obrigado.", "Thank you.")}</h1><p>${T("A avaliação das 6 semanas já está registada.", "Your 6-week assessment is already recorded.")}</p></section><a class="btn largo" href="#inicio">${T("Voltar ao início", "Back to home")}</a>`;
+    if (!avaliacao6) avaliacao6 = { dor: null, resp: {} };
+    const lista = escalasPara("6s", e.regiao);
+    const pronto = avaliacao6.dor !== null && escalasCompletas(lista, avaliacao6.resp);
+    return `
+      <div class="pilha"><p class="rotulo">${T("Avaliação das 6 semanas", "6-week assessment")}</p><h1>${T("Como está agora", "How you are now")}</h1></div>
+      <section class="cartao">
+        <h3>${T(`Dor média na zona ${e.regiao === "cervical" ? "do pescoço" : "lombar"} nos últimos 7 dias`, `Average pain in the ${e.regiao === "cervical" ? "neck" : "low back"} area over the last 7 days`)}</h3>
+        ${escalaDor("dor-6s", avaliacao6.dor)}
+      </section>
+      ${htmlEscalas(lista, avaliacao6.resp)}
+      <button class="btn largo" id="concluir-6s" type="button" ${pronto ? "" : "disabled"}>${T("Enviar avaliação", "Submit assessment")}</button>`;
+  }
+
+  function ligarIntermedia() {
+    ligarEscalas(avaliacao6 ? avaliacao6.resp : {});
+    vista.querySelectorAll("#dor-6s [data-valor]").forEach((b) => (b.onclick = () => { avaliacao6.dor = +b.dataset.valor; desenhar(); }));
+    const c = document.getElementById("concluir-6s");
+    if (c) c.onclick = () => {
+      estado.estudo.intermedia = { data: new Date().toISOString(), dor: avaliacao6.dor };
+      gravar();
+      enviar("intermedia", { dor: avaliacao6.dor, respostas: avaliacao6.resp });
+      avaliacao6 = null;
+      desenhar(); window.scrollTo(0, 0);
+    };
   }
 
   function ligarEstudo() {
@@ -723,15 +828,32 @@
     if (q("seguinte2")) q("seguinte2").onclick = () => { if (inscricao.aceite) { inscricao.passo = 3; desenhar(); } };
     vista.querySelectorAll("[data-regiao]").forEach((b) => (b.onclick = () => { inscricao.regiao = b.dataset.regiao; desenhar(); }));
     vista.querySelectorAll("#dor-inicial [data-valor]").forEach((b) => (b.onclick = () => { inscricao.dor = +b.dataset.valor; desenhar(); }));
-    if (q("concluir-inscricao")) q("concluir-inscricao").onclick = () => {
+    ligarEscalas(inscricao ? inscricao.resp : {});
+    if (q("concluir-inscricao")) q("concluir-inscricao").onclick = async () => {
+      inscricao.a = true; inscricao.erro = ""; desenhar();
+      let d = null;
+      try {
+        const r = await fetch(ESTUDO.endpoint, { method: "POST", body: JSON.stringify({ acao: "alocar", codigo: inscricao.codigo }) });
+        d = await r.json();
+      } catch (e) { d = { ok: false, erro: navigator.onLine ? "indisponivel" : "sem-rede" }; }
+      inscricao.a = false;
+      if (!d || !d.ok) {
+        const erros = {
+          "nao-autorizado": T("O investigador ainda não registou a sua avaliação inicial. Tente depois de a fazer.", "The investigator has not yet registered your baseline assessment. Please try again after it is done."),
+          "sem-rede": T("Sem ligação à internet. Ligue-se e tente outra vez.", "No internet connection. Connect and try again."),
+          "codigo": T("Código não reconhecido. Confirme-o com o investigador.", "Code not recognised. Please check it with the investigator.")
+        };
+        inscricao.erro = erros[d && d.erro] || T("Não foi possível pedir o grupo agora. Tente daqui a pouco.", "Could not get your group right now. Please try again shortly.");
+        desenhar(); return;
+      }
       const agora = new Date().toISOString();
-      estado.estudo = { codigo: inscricao.codigo, ativo: true, inicio: agora, regiao: inscricao.regiao, dorInicial: inscricao.dor,
-        consentimento: { versao: ESTUDO.consentimentoVersao, data: agora }, final: null };
-      if (!estado.inicio) estado.inicio = agora;
+      estado.estudo = { codigo: inscricao.codigo, ativo: true, inicio: agora, regiao: d.regiao || inscricao.regiao, dorInicial: inscricao.dor,
+        grupo: d.grupo, local: d.local || "", consentimento: { versao: ESTUDO.consentimentoVersao, data: agora }, final: null, intermedia: null };
+      if (d.grupo === "programa" && !estado.inicio) estado.inicio = agora;
       gravar();
-      enviar("inicio", { dor: inscricao.dor });
+      enviar("inicio", { dor: inscricao.dor, grupo: d.grupo, local: d.local || "", respostas: inscricao.resp });
       inscricao = null;
-      location.hash = "#inicio";
+      location.hash = "#grupo";
     };
     if (q("retirar")) q("retirar").onclick = () => { confirmarRetirada = true; desenhar(); };
     if (q("retirar-nao")) q("retirar-nao").onclick = () => { confirmarRetirada = false; desenhar(); };
@@ -753,7 +875,8 @@
         <a class="btn largo" href="#inicio">${T("Voltar ao início", "Back to home")}</a>`;
     }
     if (!avaliacaoDisponivel()) return `<section class="cartao"><h1>${T("Avaliação das 12 semanas", "12-week assessment")}</h1><p>${T(`Fica disponível ao dia ${ESTUDO.diasAvaliacaoFinal} do programa. Hoje é o dia ${diasDesdeInicioEstudo() + 1}.`, `It becomes available on day ${ESTUDO.diasAvaliacaoFinal} of the programme. Today is day ${diasDesdeInicioEstudo() + 1}.`)}</p></section>`;
-    if (!avaliacao) avaliacao = { dor: null, pgic: null };
+    if (!avaliacao) avaliacao = { dor: null, pgic: null, resp: {} };
+    const listaF = escalasPara("12s", e.regiao);
     return `
       <div class="pilha"><p class="rotulo">${T("Avaliação das 12 semanas", "12-week assessment")}</p><h1>${T("Como está agora", "How you are now")}</h1></div>
       <section class="cartao">
@@ -764,17 +887,20 @@
         <h3>${T("Desde que começou o programa, como descreve a mudança na sua condição?", "Since you started the programme, how would you describe the change in your condition?")}</h3>
         <div class="opcoes-pgic">${PGIC.map((t, i) => `<button type="button" class="btn sec${avaliacao.pgic === i + 1 ? " sel" : ""}" data-pgic="${i + 1}" aria-pressed="${avaliacao.pgic === i + 1}">${pgicNome(i)}</button>`).join("")}</div>
       </section>
-      <button class="btn largo" id="concluir-avaliacao" type="button" ${avaliacao.dor !== null && avaliacao.pgic ? "" : "disabled"}>${T("Enviar avaliação", "Submit assessment")}</button>`;
+      ${htmlEscalas(listaF, avaliacao.resp)}
+      <button class="btn largo" id="concluir-avaliacao" type="button" ${avaliacao.dor !== null && avaliacao.pgic && escalasCompletas(listaF, avaliacao.resp) ? "" : "disabled"}>${T("Enviar avaliação", "Submit assessment")}</button>`;
   }
 
   function ligarAvaliacao() {
+    ligarEscalas(avaliacao ? avaliacao.resp : {});
     vista.querySelectorAll("#dor-final [data-valor]").forEach((b) => (b.onclick = () => { avaliacao.dor = +b.dataset.valor; desenhar(); }));
     vista.querySelectorAll("[data-pgic]").forEach((b) => (b.onclick = () => { avaliacao.pgic = +b.dataset.pgic; desenhar(); }));
     const c = document.getElementById("concluir-avaliacao");
     if (c) c.onclick = () => {
       estado.estudo.final = { data: new Date().toISOString(), dor: avaliacao.dor, pgic: avaliacao.pgic };
       gravar();
-      enviar("final", { dor: avaliacao.dor, pgic: avaliacao.pgic });
+      enviar("final", { dor: avaliacao.dor, pgic: avaliacao.pgic, respostas: avaliacao.resp });
+      if (estado.estudo.grupo === "espera" && !estado.inicio) { /* o programa abre agora; o início conta a partir da primeira sessão */ }
       avaliacao = null;
       desenhar(); window.scrollTo(0, 0);
     };
@@ -783,6 +909,7 @@
   function cartaoEstudoInicio() {
     const seta = `<span class="seta" aria-hidden="true">›</span>`;
     if (avaliacaoDisponivel()) return `<a class="item destaque-item" href="#avaliacao"><span class="item-num">✓</span><span class="item-txt"><strong>${T("Avaliação das 12 semanas", "12-week assessment")}</strong><span>${T("Dois minutos: a sua dor e a sua impressão de melhoria", "Two minutes: your pain and your impression of improvement")}</span></span>${seta}</a>`;
+    if (intermediaDisponivel()) return `<a class="item destaque-item" href="#intermedia"><span class="item-num">✓</span><span class="item-txt"><strong>${T("Avaliação das 6 semanas", "6-week assessment")}</strong><span>${T("Um minuto: a sua dor", "One minute: your pain")}</span></span>${seta}</a>`;
     if (participante()) return `<a class="item" href="#estudo"><span class="item-num">ID</span><span class="item-txt"><strong>${T("Participante", "Participant")} ${esc(estado.estudo.codigo)}</strong><span>${T(`Início a ${dataCurta(estado.estudo.inicio)} · dados partilhados com o estudo`, `Started ${dataCurta(estado.estudo.inicio)} · data shared with the study`)}</span></span>${seta}</a>`;
     const tri = estado.triagem;
     const itemTriagem = tri
@@ -905,6 +1032,7 @@
     let r = rotaAtual();
     let html, separador;
     if (!temLingua()) { html = vLingua(); separador = ""; r = "lingua"; }
+    else if (emEspera() && (r === "sessao" || r === "exercicios" || r.startsWith("ex-"))) { html = vEspera(); separador = "inicio"; }
     else if (!estado.bemvindo && (r === "inicio") ) { html = vBemvindo(); separador = ""; r = "bemvindo"; }
     else if (r.startsWith("ex-")) { html = vDetalhe(r.slice(3)); separador = "exercicios"; }
     else if (r === "exercicios") { html = vExercicios(); separador = "exercicios"; }
@@ -914,6 +1042,8 @@
     else if (r === "gestao") { html = vGestao(); separador = ""; }
     else if (r === "estudo") { html = vEstudo(); separador = "inicio"; }
     else if (r === "triagem") { html = vTriagem(); separador = "inicio"; }
+    else if (r === "grupo") { html = vGrupo(); separador = "inicio"; }
+    else if (r === "intermedia") { html = vIntermedia(); separador = "inicio"; }
     else if (r === "perguntas") { html = vPerguntas(); separador = "perguntas"; }
     else if (r === "avaliacao") { html = vAvaliacao(); separador = "inicio"; }
     else if (r === "porque") { html = vPorque(); separador = "inicio"; }
@@ -929,6 +1059,7 @@
     if (r === "instalar" || r === "gestao") ligarInstalar();
     if (r === "estudo") ligarEstudo();
     if (r === "triagem") ligarTriagem();
+    if (r === "intermedia") ligarIntermedia();
     if (r === "perguntas") ligarPerguntas();
     if (r === "avaliacao") ligarAvaliacao();
     if (r === "porque") ligarPorque();
