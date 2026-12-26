@@ -91,7 +91,7 @@
         <h2>Porquê mexer a coluna todos os dias</h2>
         ${estado.razao ? `<div class="razao"><p class="rotulo">A sua razão</p><p>“${esc(estado.razao)}”</p></div>` : ""}
         <p>Horas sentado deixam a coluna quase parada, e é daí que vem boa parte da rigidez ao fim do dia. Mantê-la a mexer alivia hoje e ajuda a evitar que a dor apareça ou volte.</p>
-        <p class="secundario">Sabemos que é repetitivo e que vai haver dias sem vontade. Nesses dias, fazer só parte da sessão já ajuda.</p>
+        <p class="secundario">Sabemos que nem sempre há tempo ou vontade. Faça a sessão quando lhe der mais jeito, 4 vezes por semana, e nos dias difíceis fazer só parte dela já ajuda.</p>
         <a class="btn sec largo" href="#porque">${estado.razao ? "Ler porquê e rever a sua razão" : "Ler porquê e escrever a sua razão"}</a>
       </section>
 
@@ -171,12 +171,13 @@
   function vPorque() {
     return `
       <a class="btn texto" href="#inicio">‹ Início</a>
-      <div class="pilha"><h1>Porquê fazer estes exercícios</h1><p class="secundario">Dois minutos de leitura. Volte aqui nos dias em que custar mais.</p></div>
+      <div class="pilha"><h1>Porquê fazer estes exercícios</h1><p class="secundario">Dois minutos de leitura, em três partes: a razão, o reconhecer que custa, e a escolha que é sua. Volte aqui nos dias em que custar mais.</p></div>
 
       <section class="cartao destaque">
-        <h2>O que se passa na coluna</h2>
+        <h2>1. A razão</h2>
         <p>Horas sentado deixam a coluna quase parada na mesma posição. As articulações e os músculos habituam-se a mover pouco, e é daí que vem boa parte da rigidez e do desconforto ao fim do dia.</p>
         <p>Cada exercício leva uma zona da coluna a mover-se em toda a amplitude, devagar e sem carga. Mexer-se não estraga a coluna: ela é forte e foi feita para se mover.</p>
+        <p>Quando a coluna se mexe, os músculos recebem mais sangue e oxigénio, e as articulações e os discos são mais bem nutridos, porque o movimento ajuda os nutrientes a chegar lá. Com isso a rigidez diminui e, em muitas pessoas, a dor também. É por isso que vale a pena fazer os exercícios e continuar a fazê-los, mesmo quando já se sente melhor: é assim que a coluna se mantém ágil, com boa mobilidade.</p>
       </section>
 
       <section class="cartao">
@@ -192,7 +193,13 @@
       </section>
 
       <section class="cartao">
-        <h2>A escolha é sua</h2>
+        <h2>2. Sabemos que custa</h2>
+        <p>Nem sempre há tempo, espaço ou vontade. Depois de um dia de trabalho, fazer exercícios é a última coisa que apetece a muita gente, e isso é normal. Não é falta de força de vontade. Por isso mesmo é que vale a pena lembrar porquê: a coluna agradece, e os efeitos vêm da regularidade, não de uma sessão perfeita.</p>
+      </section>
+
+      <section class="cartao">
+        <h2>3. A escolha é sua</h2>
+        <p>Abra a app quando lhe der mais jeito. Pode ser enquanto o jantar está ao lume, antes do banho, ou num intervalo livre de 15 a 20 minutos. O que importa é fazer a sessão 4 vezes por semana, e é você quem escolhe os dias e as horas.</p>
         <ul class="passos">
           <li>Escolha a hora e o sítio que lhe der mais jeito: casa, trabalho ou ginásio.</li>
           <li>Nos dias sem vontade, fazer só parte da sessão já conta.</li>
@@ -209,7 +216,7 @@
         <p class="aviso-mini" id="razao-estado" aria-live="polite">Fica só neste telemóvel. Não é enviada para o estudo.</p>
       </section>
 
-      <p class="aviso-mini">Fontes: Hayden et al., 2021 (Cochrane); Sihawong et al., 2014; Vlaeyen &amp; Linton, 2000; Teixeira et al., 2020 (técnicas de apoio à autonomia usadas neste texto: razão com significado, linguagem sem pressão, escolha e reconhecer o que custa). Texto baseado na revisão “Explicar para que se cumpra”, de João Martins (FMH, 2027).</p>`;
+      <p class="aviso-mini">Fontes: Hayden et al., 2021 (Cochrane); Sihawong et al., 2014; Vlaeyen &amp; Linton, 2000. Estrutura em três partes (razão, reconhecer o que custa, escolha) segundo Deci et al., 1994; técnicas de apoio à autonomia segundo Teixeira et al., 2020. Texto baseado na revisão “Explicar para que se cumpra”, de João Martins (FMH, 2027).</p>`;
   }
 
   function ligarPorque() {
