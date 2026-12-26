@@ -272,3 +272,25 @@ body { background: linear-gradient(180deg, var(--bg) 0%, var(--bg) 100%); }
 .nav { box-shadow: 0 -4px 18px rgba(15, 39, 68, .08); }
 .nav a[aria-current="page"] { background: var(--grad); color: #fff; }
 .cab-ex .chip { align-self: flex-start; }
+
+
+/* Cada exercício com a sua cor suave */
+.ilu.c1, .sec-ilu.b1 { --ib: #D6EEFB; --ic: #1F78C8; --ia: #38A3E8; }
+.ilu.c2, .sec-ilu.b2 { --ib: #D9F2EA; --ic: #1E8E6E; --ia: #3CC49A; }
+.ilu.c3, .sec-ilu.b3 { --ib: #FBE9D2; --ic: #C26A12; --ia: #F0A04B; }
+.ilu.c4, .sec-ilu.b4 { --ib: #E7E0FA; --ic: #6B4FC2; --ia: #9B82E6; }
+.ilu.c5, .sec-ilu.b5 { --ib: #FADDE6; --ic: #C23E6B; --ia: #EC7BA0; }
+.ilu.c6, .sec-ilu.b6 { --ib: #DDF3F6; --ic: #11808F; --ia: #35BCCB; }
+.ilu.c7, .sec-ilu.b7 { --ib: #F6EBC9; --ic: #A47A00; --ia: #E0B531; }
+.ilu.c8, .sec-ilu.b8 { --ib: #E1E8FA; --ic: #3550C0; --ia: #6F8BEA; }
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) .ilu, :root:not([data-theme="light"]) .sec-ilu { --ib: color-mix(in srgb, var(--ia) 24%, #112238); --ic: color-mix(in srgb, var(--ia) 70%, #fff); }
+}
+:root[data-theme="dark"] .ilu, :root[data-theme="dark"] .sec-ilu { --ib: color-mix(in srgb, var(--ia) 24%, #112238); --ic: color-mix(in srgb, var(--ia) 70%, #fff); }
+.ilu .ilu-fundo { fill: var(--ib, var(--soft)); }
+.ilu .a1 { stroke: var(--ic, var(--accent)); }
+.ilu .a2 { stroke: var(--ia, var(--acento2)); }
+.sec-ilu { width: 40px; height: 40px; flex: 0 0 auto; }
+.sec-ilu .sb { fill: var(--ib); }
+.sec-ilu .sc { stroke: var(--ic); }
+.tit-ilu { display: flex; align-items: center; gap: 12px; }

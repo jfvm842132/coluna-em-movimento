@@ -138,11 +138,11 @@
     return `
       <div class="pilha"><h1>Segurança</h1><p class="secundario">Leia antes da primeira sessão.</p></div>
       <section class="cartao destaque">
-        <h2>O que é normal</h2>
+        <div class="tit-ilu">${ILU.sec("ok")}<h2>O que é normal</h2></div>
         <p>Um ligeiro desconforto durante o movimento, que passa pouco depois, é normal e esperado nas primeiras semanas. Mover-se não estraga a coluna: é assim que ela se mantém saudável.</p>
       </section>
       <section class="cartao alerta">
-        <p class="rotulo">Pare e contacte quem o acompanha</p>
+        <div class="tit-ilu">${ILU.sec("pare")}<p class="rotulo">Pare e contacte quem o acompanha</p></div>
         <ul class="erros">
           <li>A dor aumenta 2 ou mais pontos (numa escala de 0 a 10) e não alivia em 24 horas.</li>
           <li>Aparece formigueiro, dormência ou perda de força nos braços ou nas pernas.</li>
@@ -151,7 +151,7 @@
         </ul>
       </section>
       <section class="cartao alerta">
-        <p class="rotulo">Procure ajuda médica urgente</p>
+        <div class="tit-ilu">${ILU.sec("urgente")}<p class="rotulo">Procure ajuda médica urgente</p></div>
         <ul class="erros">
           <li>Perda de controlo da bexiga ou do intestino.</li>
           <li>Dormência na zona entre as pernas.</li>
@@ -160,7 +160,7 @@
         </ul>
       </section>
       <section class="cartao">
-        <h2>Esta app não substitui uma consulta</h2>
+        <div class="tit-ilu">${ILU.sec("escudo")}<h2>Esta app não substitui uma consulta</h2></div>
         <p>Os exercícios são para dor cervical ou lombar mecânica, ou seja, que varia com a postura e o movimento. Se ainda não foi avaliado por um profissional de saúde, faça-o antes de começar.</p>
       </section>`;
   }
@@ -175,14 +175,14 @@
       <div class="pilha"><h1>Porquê fazer estes exercícios</h1><p class="secundario">Dois minutos de leitura, em três partes: a razão, o reconhecer que custa, e a escolha que é sua. Volte aqui nos dias em que custar mais.</p></div>
 
       <section class="cartao destaque">
-        <h2>1. A razão</h2>
+        <div class="tit-ilu">${ILU.sec("razao")}<h2>1. A razão</h2></div>
         <p>Horas sentado deixam a coluna quase parada na mesma posição. As articulações e os músculos habituam-se a mover pouco, e é daí que vem boa parte da rigidez e do desconforto ao fim do dia.</p>
         <p>Cada exercício leva uma zona da coluna a mover-se em toda a amplitude, devagar e sem carga. Mexer-se não estraga a coluna: ela é forte e foi feita para se mover.</p>
         <p>Quando a coluna se mexe, os músculos recebem mais sangue e oxigénio, e as articulações e os discos são mais bem nutridos, porque o movimento ajuda os nutrientes a chegar lá. Com isso a rigidez diminui e, em muitas pessoas, a dor também. É por isso que vale a pena fazer os exercícios e continuar a fazê-los, mesmo quando já se sente melhor: é assim que a coluna se mantém ágil, com boa mobilidade.</p>
       </section>
 
       <section class="cartao">
-        <h2>O que vai notar</h2>
+        <div class="tit-ilu">${ILU.sec("ver")}<h2>O que vai notar</h2></div>
         <p>Ao fim de algumas semanas, a maioria das pessoas nota que se levanta da cadeira com menos rigidez e chega ao fim do dia com menos desconforto. Na dor lombar que dura há muito tempo, o exercício é dos tratamentos com melhor prova de que reduz a dor.</p>
         <p>Escolha um sinal seu para ir verificando. Por exemplo: rodar a cabeça para fazer marcha-atrás no carro, ou levantar-se da secretária sem ficar “preso”.</p>
       </section>
@@ -194,12 +194,12 @@
       </section>
 
       <section class="cartao">
-        <h2>2. Sabemos que custa</h2>
+        <div class="tit-ilu">${ILU.sec("custa")}<h2>2. Sabemos que custa</h2></div>
         <p>Nem sempre há tempo, espaço ou vontade. Depois de um dia de trabalho, fazer exercícios é a última coisa que apetece a muita gente, e isso é normal. Não é falta de força de vontade. Por isso mesmo é que vale a pena lembrar porquê: a coluna agradece, e os efeitos vêm da regularidade, não de uma sessão perfeita.</p>
       </section>
 
       <section class="cartao">
-        <h2>3. A escolha é sua</h2>
+        <div class="tit-ilu">${ILU.sec("escolha")}<h2>3. A escolha é sua</h2></div>
         <p>Abra a app quando lhe der mais jeito. Pode ser enquanto o jantar está ao lume, antes do banho, ou num intervalo livre de 15 a 20 minutos. O que importa é fazer a sessão 4 vezes por semana, e é você quem escolhe os dias e as horas.</p>
         <ul class="passos">
           <li>Escolha a hora e o sítio que lhe der mais jeito: casa, trabalho ou ginásio.</li>
