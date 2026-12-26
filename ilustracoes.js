@@ -1,0 +1,86 @@
+// Ilustrações da app, desenhadas em SVG (não precisam de ficheiros de imagem nem de internet).
+// As cores vêm do CSS (--accent, --acento2), por isso acompanham o tema claro e escuro.
+
+const ILU = (function () {
+  const fig = (corpo) =>
+    `<svg class="ilu" viewBox="0 0 64 64" role="img" aria-hidden="true" focusable="false">
+      <circle class="ilu-fundo" cx="32" cy="32" r="31"/>
+      <g class="ilu-tr" fill="none" stroke-linecap="round" stroke-linejoin="round">${corpo}</g>
+    </svg>`;
+  const seta = (d, cab) => `<path class="a2" d="${d}"/><path class="a2" d="${cab}"/>`;
+
+  const EX = {
+    // Retração cervical: cabeça a recuar na horizontal
+    "retracao-cervical": fig(
+      `<path class="a1" d="M30 58V33l3-7"/><circle class="a1 cheio" cx="35" cy="18" r="6"/>
+       ${seta("M28 18H12", "M17 13l-5 5 5 5")}`),
+    // Flexão e extensão cervical: cabeça com setas para cima e para baixo
+    "flexao-extensao-cervical": fig(
+      `<path class="a1" d="M14 58q18-16 36 0"/><path class="a1" d="M32 44v-4"/><circle class="a1 cheio" cx="32" cy="29" r="9"/>
+       ${seta("M52 22v-12", "M48 14l4-5 4 5")}${seta("M52 36v12", "M48 44l4 5 4-5")}`),
+    // Gato e camelo: quatro apoios com a coluna arqueada
+    "gato-camelo": fig(
+      `<path class="a1" d="M16 54V40M48 54V42"/><path class="a1" d="M16 40q16-26 32 2"/><circle class="a1 cheio" cx="10" cy="36" r="5"/>
+       ${seta("M32 8v10", "M28 14l4 5 4-5")}`),
+    // Rotação torácica: quatro apoios com um braço aberto
+    "rotacao-toracica": fig(
+      `<path class="a1" d="M16 54V40M48 54V42"/><path class="a1" d="M16 40l32 2"/><circle class="a1 cheio" cx="11" cy="37" r="5"/>
+       <path class="a2" d="M24 40L14 14"/><path class="a2" d="M30 24a10 10 0 0 1 12 6"/>`),
+    // Livro aberto: deitado de lado, braço a abrir em arco
+    "livro-aberto": fig(
+      `<path class="a1" d="M14 50h26l12-10M40 50l14 4"/><circle class="a1 cheio" cx="9" cy="48" r="5"/>
+       ${seta("M16 44A22 22 0 0 1 56 40", "M51 33l6 8-9 2")}`),
+    // Basculação pélvica: sentado numa cadeira, bacia a rodar
+    "basculacao-pelvica": fig(
+      `<path class="a1" d="M30 40V20M30 40h16v16M20 44h30"/><circle class="a1 cheio" cx="30" cy="12" r="5"/>
+       ${seta("M20 30q-6 8 0 16", "M25 44l-6 3-1-6")}`),
+    // Anca em 90/90: sentado no chão, joelhos para o mesmo lado
+    "anca-90-90": fig(
+      `<path class="a1" d="M30 38V18M30 38l18 8-6 10M30 38L14 46l5 10"/><circle class="a1 cheio" cx="30" cy="11" r="5"/>
+       ${seta("M20 22q-8 4-8 12", "M9 30l3 6 5-5")}`),
+    // Extensão lombar: em pé, tronco a inclinar para trás
+    "extensao-lombar": fig(
+      `<path class="a1" d="M32 58V40l-6-20M28 28l8 10"/><circle class="a1 cheio" cx="23" cy="11" r="5"/>
+       ${seta("M44 24q6 8 0 16", "M40 38l5 3 2-6")}`)
+  };
+
+  // Ilustração do cartão principal: coluna estilizada sobre ondas azuis.
+  function hero() {
+    const v = [];
+    const n = 11;
+    for (let i = 0; i < n; i++) {
+      const t = i / (n - 1);
+      const x = 70 + Math.sin(t * Math.PI * 1.6) * 16 - t * 4;
+      const y = 14 + t * 108;
+      const w = 22 + Math.sin(t * Math.PI) * 14;
+      v.push(`<rect x="${(x - w / 2).toFixed(1)}" y="${y.toFixed(1)}" width="${w.toFixed(1)}" height="9" rx="4.5" transform="rotate(${(Math.cos(t * Math.PI * 1.6) * 7).toFixed(1)} ${x.toFixed(1)} ${(y + 4.5).toFixed(1)})"/>`);
+    }
+    return `<svg class="hero-ilu" viewBox="0 0 140 140" aria-hidden="true" focusable="false">
+      <circle cx="70" cy="70" r="66" fill="rgba(255,255,255,.10)"/>
+      <circle cx="70" cy="70" r="46" fill="rgba(255,255,255,.10)"/>
+      <g fill="rgba(255,255,255,.92)">${v.join("")}</g>
+      <path d="M8 118q15-10 30 0t30 0 30 0 30 0" fill="none" stroke="rgba(255,255,255,.45)" stroke-width="3" stroke-linecap="round"/>
+      <path d="M8 130q15-10 30 0t30 0 30 0 30 0" fill="none" stroke="rgba(255,255,255,.25)" stroke-width="3" stroke-linecap="round"/>
+    </svg>`;
+  }
+
+  // Círculo que "respira" durante a pausa.
+  function respirar() {
+    return `<svg class="resp" viewBox="0 0 120 120" aria-hidden="true" focusable="false">
+      <circle class="resp-a" cx="60" cy="60" r="52"/><circle class="resp-b" cx="60" cy="60" r="34"/>
+    </svg>`;
+  }
+
+  // Festejo no fim da sessão.
+  function festa() {
+    return `<svg class="festa" viewBox="0 0 120 120" aria-hidden="true" focusable="false">
+      <circle cx="60" cy="60" r="40" class="festa-c"/>
+      <path d="M42 62l14 14 24-28" fill="none" stroke="#fff" stroke-width="8" stroke-linecap="round" stroke-linejoin="round" class="festa-v"/>
+      <g stroke-linecap="round" stroke-width="5" class="festa-r">
+        <path d="M60 6v12M60 102v12M6 60h12M102 60h12M22 22l8 8M90 90l8 8M98 22l-8 8M30 90l-8 8"/>
+      </g>
+    </svg>`;
+  }
+
+  return { ex: (id) => EX[id] || "", hero, respirar, festa };
+})();

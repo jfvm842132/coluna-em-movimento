@@ -37,7 +37,7 @@
     const atrib = modo === "sessao" ? "autoplay muted loop playsinline" : "controls playsinline preload=\"metadata\"";
     return `<div class="video-caixa">
       <video src="${esc(ex.video)}" ${atrib} aria-label="Vídeo do exercício ${esc(ex.nome)}"></video>
-      <div class="video-vazio" hidden><strong>Vídeo em preparação</strong><span>${esc(ex.nome)}</span></div>
+      <div class="video-vazio" hidden>${ILU.ex(ex.id)}<strong>Vídeo em preparação</strong><span>${esc(ex.nome)}</span></div>
     </div>`;
   }
   function ligarVideos() {
@@ -59,7 +59,8 @@
     const ultima = estado.sessoes[estado.sessoes.length - 1];
 
     return `
-      <section class="cartao destaque">
+      <section class="cartao hero">
+        ${ILU.hero()}
         <p class="rotulo">${estado.inicio ? (terminou ? "Programa concluído" : `Semana ${s} de ${PROGRAMA.semanas}`) : "Programa de 12 semanas"}</p>
         <h1>${esc(fase.nome)}</h1>
         <p>${esc(fase.descricao)}</p>
@@ -83,7 +84,7 @@
         <p class="rotulo">Em todas as sessões · cerca de 20 minutos</p>
         <ol class="lista">${fase.exercicios.map((id, i) => {
           const ex = MAPA[id];
-          return `<li><a class="item" href="#ex-${ex.id}"><span class="item-num">${i + 1}</span><span class="item-txt"><strong>${esc(ex.nome)}</strong><span>${esc(ex.regiao)} · ${esc(ex.dose)}</span></span><span class="seta" aria-hidden="true">›</span></a></li>`;
+          return `<li><a class="item" href="#ex-${ex.id}"><span class="item-num com-ilu">${ILU.ex(ex.id)}</span><span class="item-txt"><strong>${i + 1}. ${esc(ex.nome)}</strong><span>${esc(ex.regiao)} · ${esc(ex.dose)}</span></span><span class="seta" aria-hidden="true">›</span></a></li>`;
         }).join("")}</ol>
       </section>
 
@@ -111,7 +112,7 @@
         <section class="pilha">
           <p class="rotulo">${esc(r)}</p>
           <ul class="lista">${EXERCICIOS.filter((e) => e.regiao === r).map((ex) =>
-            `<li><a class="item" href="#ex-${ex.id}"><span class="item-num">${EXERCICIOS.indexOf(ex) + 1}</span><span class="item-txt"><strong>${esc(ex.nome)}</strong><span>${esc(ex.dose)}</span></span><span class="seta" aria-hidden="true">›</span></a></li>`).join("")}</ul>
+            `<li><a class="item" href="#ex-${ex.id}"><span class="item-num com-ilu">${ILU.ex(ex.id)}</span><span class="item-txt"><strong>${EXERCICIOS.indexOf(ex) + 1}. ${esc(ex.nome)}</strong><span>${esc(ex.dose)}</span></span><span class="seta" aria-hidden="true">›</span></a></li>`).join("")}</ul>
         </section>`).join("")}`;
   }
 
@@ -127,7 +128,7 @@
     if (!ex) return vExercicios();
     return `
       <a class="btn texto" href="#exercicios">‹ Todos os exercícios</a>
-      <div class="pilha"><span class="chip">${esc(ex.regiao)}</span><h1>${esc(ex.nome)}</h1><p class="secundario">${esc(ex.dose)}</p></div>
+      <div class="cab-ex"><div class="ilu-grande">${ILU.ex(ex.id)}</div><div class="pilha"><span class="chip">${esc(ex.regiao)}</span><h1>${esc(ex.nome)}</h1><p class="secundario">${esc(ex.dose)}</p></div></div>
       ${videoHTML(ex, "detalhe")}
       <section class="cartao destaque"><h2>Para que serve</h2><p>${esc(ex.paraQue)}</p></section>
       <section class="cartao">${blocoInstrucoes(ex)}</section>`;
@@ -245,7 +246,7 @@
       return `
         <div class="pilha"><p class="rotulo">${esc(fase.nome)}</p><h1>Sessão de hoje</h1>
         <p class="secundario">${fase.exercicios.length} exercícios, ${fase.series} séries de cada, com uma pausa curta entre eles. Cerca de 20 minutos.</p></div>
-        <ol class="lista">${fase.exercicios.map((id, i) => `<li><div class="item"><span class="item-num">${i + 1}</span><span class="item-txt"><strong>${esc(MAPA[id].nome)}</strong><span>${esc(MAPA[id].dose)}</span></span></div></li>`).join("")}</ol>
+        <ol class="lista">${fase.exercicios.map((id, i) => `<li><div class="item"><span class="item-num com-ilu">${ILU.ex(id)}</span><span class="item-txt"><strong>${i + 1}. ${esc(MAPA[id].nome)}</strong><span>${esc(MAPA[id].dose)}</span></span></div></li>`).join("")}</ol>
         <button class="btn largo" id="comecar" type="button">Começar</button>
         <p class="aviso-mini">Pode fazê-la em casa ou no trabalho. Precisa de uma cadeira e de um espaço no chão.</p>`;
     }
@@ -258,6 +259,7 @@
       return `${progresso}
         <section class="cartao destaque pausa">
           <p class="rotulo">Pausa</p>
+          ${ILU.respirar()}
           <div class="contador" id="contador" aria-live="polite">${PROGRAMA.pausaSegundos}</div>
           <p>A seguir: <strong>${esc(prox.nome)}</strong></p>
           <button class="btn sec" id="saltar" type="button">Continuar já</button>
@@ -286,7 +288,8 @@
           <a href="#seguranca">Ver regras de segurança</a>
         </section>` : "";
       return `
-        <section class="cartao destaque">
+        <section class="cartao destaque centro">
+          ${ILU.festa()}
           <p class="rotulo">Registado</p>
           <h1>Bom trabalho.</h1>
           <p class="numeros">Esta semana: ${sessoesNaSemana(s)} de ${PROGRAMA.sessoesPorSemana} sessões. No total: ${estado.sessoes.length} de ${TOTAL_SESSOES}.</p>
