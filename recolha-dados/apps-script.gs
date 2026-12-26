@@ -208,12 +208,15 @@ function responderPergunta(d) {
   if (pergunta.length < 5) return resposta({ ok: false, erro: 'Escreva a sua pergunta com um pouco mais de detalhe.' });
   if (pergunta.length > MAX_CARACTERES_PERGUNTA) return resposta({ ok: false, erro: 'A pergunta é demasiado longa. Tente resumi-la.' });
 
-  const chave = PropertiesService.getScriptProperties().getProperty('ANTHROPIC_API_KEY');
-  if (!chave) return resposta({ ok: false, erro: 'As perguntas ainda não estão ativas. Tente mais tarde.' });
+  const props = PropertiesService.getScriptProperties();
+  const chaveGemini = props.getProperty('GEMINI_API_KEY');
+  const chave = props.getProperty('ANTHROPIC_API_KEY');
+  if (!chave && !chaveGemini) return resposta({ ok: false, erro: 'As perguntas ainda não estão ativas. Tente mais tarde.' });
 
   if (!dentroDoLimite(String(d.dispositivo || 'desconhecido'))) {
     return resposta({ ok: false, erro: 'Atingiu o limite de perguntas de hoje. Volte a tentar amanhã.' });
   }
+  if (chaveGemini) return responderComGemini(pergunta, chaveGemini);
 
   const pedido = {
     model: 'claude-opus-5-5',
@@ -266,6 +269,38 @@ function responderPergunta(d) {
   return resposta({ ok: true, resposta: texto, fontes: fontes.slice(0, 6) });
 }
 
+// Alternativa gratuita: Google Gemini (chave em aistudio.google.com/apikey). Usa a pesquisa do Google para as fontes.
+function responderComGemini(pergunta, chave) {
+  const modelo = PropertiesService.getScriptProperties().getProperty('GEMINI_MODEL') || 'gemini-flash-latest';
+  const r = UrlFetchApp.fetch('https://generativelanguage.googleapis.com/v1beta/models/' + modelo + ':generateContent', {
+    method: 'post',
+    contentType: 'application/json',
+    headers: { 'x-goog-api-key': chave },
+    payload: JSON.stringify({
+      systemInstruction: { parts: [{ text: SISTEMA }] },
+      contents: [{ role: 'user', parts: [{ text: pergunta }] }],
+      tools: [{ google_search: {} }],
+      generationConfig: { maxOutputTokens: 2000 }
+    }),
+    muteHttpExceptions: true
+  });
+  if (r.getResponseCode() !== 200) {
+    console.error('Gemini ' + r.getResponseCode() + ': ' + r.getContentText().slice(0, 500));
+    return resposta({ ok: false, erro: 'Não foi possível responder agora. Tente daqui a pouco.' });
+  }
+  const cand = (JSON.parse(r.getContentText()).candidates || [])[0];
+  if (!cand || !cand.content) return resposta({ ok: false, erro: 'Não consigo responder a esta pergunta. Fale com o seu osteopata.' });
+  const texto = (cand.content.parts || []).map(function (p) { return p.text || ''; }).join('').trim();
+  if (!texto) return resposta({ ok: false, erro: 'Não foi possível responder agora. Tente daqui a pouco.' });
+  const fontes = [];
+  const vistas = {};
+  ((cand.groundingMetadata || {}).groundingChunks || []).forEach(function (c) {
+    const w = c.web;
+    if (w && w.uri && !vistas[w.uri]) { vistas[w.uri] = true; fontes.push({ titulo: w.title || w.uri, url: w.uri }); }
+  });
+  return resposta({ ok: true, resposta: texto, fontes: fontes.slice(0, 6) });
+}
+
 function dentroDoLimite(dispositivo) {
   const lock = LockService.getScriptLock();
   lock.waitLock(10000);
@@ -297,7 +332,7 @@ function doGet(e) {
     const n = f ? Math.max(0, f.getLastRow() - 1) : 0;
     const tipos = {};
     if (n) f.getRange(2, 4, n, 1).getValues().flat().forEach(function (t) { tipos[t] = (tipos[t] || 0) + 1; });
-    const chave = !!PropertiesService.getScriptProperties().getProperty('ANTHROPIC_API_KEY');
+    const chave = !!(PropertiesService.getScriptProperties().getProperty('ANTHROPIC_API_KEY') || PropertiesService.getScriptProperties().getProperty('GEMINI_API_KEY'));
     const nomes = PropertiesService.getScriptProperties().getKeys().filter(function (k) { return k !== 'contagem'; });
     return resposta({ folha: ss.getName(), separador: FOLHA, linhas: n, tipos: tipos, perguntasAtivas: chave, propriedades: nomes });
   }
@@ -317,12 +352,12 @@ function onOpen() {
 
 function configurarChave() {
   const ui = SpreadsheetApp.getUi();
-  const r = ui.prompt('Chave da API da Anthropic', 'Cola aqui a chave (começa por sk-ant-api03-):', ui.ButtonSet.OK_CANCEL);
+  const r = ui.prompt('Chave do Google Gemini (gratuita)', 'Cola aqui a chave (começa por AIza). Cria-a em aistudio.google.com/apikey:', ui.ButtonSet.OK_CANCEL);
   if (r.getSelectedButton() !== ui.Button.OK) return;
   const chave = r.getResponseText().trim();
-  if (!/^sk-ant-api\d+-/.test(chave)) { ui.alert('Esta não parece uma chave da API. Deve começar por sk-ant-api03-.'); return; }
-  PropertiesService.getScriptProperties().setProperty('ANTHROPIC_API_KEY', chave);
-  UrlFetchApp.fetch('https://api.anthropic.com', { muteHttpExceptions: true }); // pede a autorização de acesso à internet, se faltar
+  if (!/^AIza[\w-]{20,}$/.test(chave)) { ui.alert('Esta não parece uma chave do Gemini. Deve começar por AIza.'); return; }
+  PropertiesService.getScriptProperties().setProperty('GEMINI_API_KEY', chave);
+  UrlFetchApp.fetch('https://generativelanguage.googleapis.com', { muteHttpExceptions: true }); // pede a autorização de acesso à internet, se faltar
   ui.alert('Chave guardada. As perguntas na app ficam ativas.');
 }
 
