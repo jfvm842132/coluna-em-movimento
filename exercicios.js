@@ -7,7 +7,7 @@ const EXERCICIOS = [
     nome: "Retração cervical",
     regiao: "Cervical",
     video: "videos/ex01.mp4",
-    dose: "10 repetições, 2 a 3 segundos em cada",
+    dose: "10 repetições",
     paraQue: "Contraria a posição de cabeça projetada para a frente que se instala depois de horas ao ecrã, e devolve movimento à parte de cima do pescoço.",
     passos: [
       "Sente-se direito, com os pés no chão e o olhar em frente.",
@@ -23,7 +23,7 @@ const EXERCICIOS = [
     nome: "Flexão e extensão cervical controlada",
     regiao: "Cervical",
     video: "videos/ex02.mp4",
-    dose: "8 repetições lentas",
+    dose: "10 repetições",
     paraQue: "Treina o pescoço a mover-se em toda a amplitude com controlo, em vez de ficar parado na mesma posição durante o dia de trabalho.",
     passos: [
       "Sentado, comece com um pequeno aceno de queixo, como quem diz “sim” devagar.",
@@ -55,7 +55,7 @@ const EXERCICIOS = [
     nome: "Rotação torácica em quatro apoios",
     regiao: "Torácica",
     video: "videos/ex04.mp4",
-    dose: "8 repetições para cada lado",
+    dose: "10 repetições para cada lado",
     paraQue: "Recupera a rotação do meio das costas, que é das zonas que mais rigidez acumula em quem trabalha sentado.",
     passos: [
       "Em quatro apoios, coloque uma mão atrás da cabeça.",
@@ -71,7 +71,7 @@ const EXERCICIOS = [
     nome: "Livro aberto",
     regiao: "Torácica",
     video: "videos/ex05.mp4",
-    dose: "8 repetições para cada lado",
+    dose: "10 repetições para cada lado",
     paraQue: "Trabalha a rotação do tronco numa posição apoiada, com mais amplitude e sem carga na lombar.",
     passos: [
       "Deite-se de lado, com os joelhos dobrados a 90 graus e os braços esticados à frente, juntos.",
@@ -103,7 +103,7 @@ const EXERCICIOS = [
     nome: "Anca em 90/90",
     regiao: "Lombar e anca",
     video: "videos/ex07.mp4",
-    dose: "8 repetições para cada lado",
+    dose: "10 repetições para cada lado",
     paraQue: "Ancas rígidas obrigam a lombar a compensar. Soltar a rotação das ancas ajuda a coluna a mover-se melhor.",
     passos: [
       "Sente-se no chão com os joelhos dobrados e os pés afastados, mãos apoiadas atrás.",
@@ -119,7 +119,7 @@ const EXERCICIOS = [
     nome: "Extensão lombar em pé",
     regiao: "Lombar",
     video: "videos/ex08.mp4",
-    dose: "8 repetições",
+    dose: "10 repetições",
     paraQue: "Faz o movimento contrário a estar sentado. É ideal para as pausas, uma vez por hora.",
     passos: [
       "Em pé, com os pés à largura das ancas, coloque as mãos na zona lombar.",

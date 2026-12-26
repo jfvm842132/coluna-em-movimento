@@ -209,7 +209,7 @@
         <p class="aviso-mini" id="razao-estado" aria-live="polite">Fica só neste telemóvel. Não é enviada para o estudo.</p>
       </section>
 
-      <p class="aviso-mini">Fontes: Hayden et al., 2021 (Cochrane); Sihawong et al., 2014; Vlaeyen &amp; Linton, 2000. Texto baseado na revisão “Explicar para que se cumpra”, de João Martins (FMH, 2027).</p>`;
+      <p class="aviso-mini">Fontes: Hayden et al., 2021 (Cochrane); Sihawong et al., 2014; Vlaeyen &amp; Linton, 2000; Teixeira et al., 2020 (técnicas de apoio à autonomia usadas neste texto: razão com significado, linguagem sem pressão, escolha e reconhecer o que custa). Texto baseado na revisão “Explicar para que se cumpra”, de João Martins (FMH, 2027).</p>`;
   }
 
   function ligarPorque() {
