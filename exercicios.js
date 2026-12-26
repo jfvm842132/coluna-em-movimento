@@ -147,3 +147,119 @@ const FASES = [
 ];
 
 const PROGRAMA = { semanas: 12, sessoesPorSemana: 4, pausaSegundos: 20 };
+
+// English version of the exercises (same ids as above).
+const EXERCICIOS_EN = {
+  "retracao-cervical": {
+    nome: "Chin tuck (neck retraction)",
+    regiao: "Neck (cervical)",
+    dose: "10 repetitions",
+    paraQue: "Counteracts the forward head posture that sets in after hours at a screen, and gives movement back to the upper part of the neck.",
+    passos: [
+      "Sit up straight, feet on the floor, looking straight ahead.",
+      "Draw your chin straight back, as if making a “double chin”.",
+      "Hold for 2 to 3 seconds without tilting your head down.",
+      "Slowly return to the starting position."
+    ],
+    erros: ["Tilting the head down instead of drawing it back.", "Shrugging the shoulders.", "Forcing it until it hurts."],
+    sentir: "A gentle stretch at the base of the skull and a light effort at the front of the neck."
+  },
+  "flexao-extensao-cervical": {
+    nome: "Controlled neck flexion and extension",
+    regiao: "Neck (cervical)",
+    dose: "10 repetitions",
+    paraQue: "Trains the neck to move through its full range with control, instead of staying in the same position all working day.",
+    passos: [
+      "Sitting, start with a small nod of the chin, as if slowly saying “yes”.",
+      "Keep bringing your chin towards your chest.",
+      "Return to the centre and look up only as far as is comfortable.",
+      "Move slowly, without swinging."
+    ],
+    erros: ["Throwing the head back.", "Moving quickly.", "Holding your breath."],
+    sentir: "A smooth movement along the neck. If you feel dizzy, stop and speak to the professional who is following you."
+  },
+  "gato-camelo": {
+    nome: "Cat and camel",
+    regiao: "Whole spine",
+    dose: "10 repetitions",
+    paraQue: "Moves the whole spine, from neck to low back, in both directions. A good way to start a session after a day of sitting.",
+    passos: [
+      "Get on all fours: hands under your shoulders, knees under your hips.",
+      "Round your back upwards and look towards your navel.",
+      "Then let your back sink gently and look ahead.",
+      "Alternate slowly, in time with your breathing."
+    ],
+    erros: ["Bending the elbows.", "Forcing the end of the movement.", "Moving fast and jerkily."],
+    sentir: "Your back gradually loosening up over the repetitions."
+  },
+  "rotacao-toracica": {
+    nome: "Thoracic rotation on all fours",
+    regiao: "Mid-back (thoracic)",
+    dose: "10 repetitions each side",
+    paraQue: "Restores rotation in the middle of the back, one of the areas that stiffens most in people who work sitting down.",
+    passos: [
+      "On all fours, place one hand behind your head.",
+      "Rotate your trunk, opening your elbow towards the ceiling, and follow it with your eyes.",
+      "Slowly return, bringing the elbow towards your supporting arm.",
+      "Do all the repetitions on one side, then switch."
+    ],
+    erros: ["Letting the pelvis rotate or sitting back.", "Holding your breath.", "Pulling the head with the hand."],
+    sentir: "Movement between the shoulder blades and a gentle opening of the chest."
+  },
+  "livro-aberto": {
+    nome: "Open book",
+    regiao: "Mid-back (thoracic)",
+    dose: "10 repetitions each side",
+    paraQue: "Works trunk rotation in a supported position, with more range and no load on the low back.",
+    passos: [
+      "Lie on your side with your knees bent at 90 degrees and your arms stretched out in front, together.",
+      "Open the top arm in an arc to the other side, as if opening a book.",
+      "Follow your hand with your eyes and let your trunk rotate.",
+      "Return slowly and bring your hands together again."
+    ],
+    erros: ["Letting the knees come apart.", "Forcing the shoulder towards the floor.", "Swinging the movement."],
+    sentir: "An opening of the chest and rotation in the middle of the back."
+  },
+  "basculacao-pelvica": {
+    nome: "Seated pelvic tilt",
+    regiao: "Low back (lumbar)",
+    dose: "10 repetitions",
+    paraQue: "Gives movement back to the low back without leaving your chair. You can do it at work, between tasks.",
+    passos: [
+      "Sit on the front of the chair with your feet supported.",
+      "Roll your pelvis backwards, rounding the low back.",
+      "Then roll it forwards, arching slightly.",
+      "Alternate slowly, keeping your shoulders still."
+    ],
+    erros: ["Moving the shoulders instead of the pelvis.", "Making big, abrupt movements."],
+    sentir: "Movement in the lower back and relief from the “stuck” feeling."
+  },
+  "anca-90-90": {
+    nome: "Hip 90/90",
+    regiao: "Low back and hip",
+    dose: "10 repetitions each side",
+    paraQue: "Stiff hips force the low back to compensate. Loosening hip rotation helps the spine move better.",
+    passos: [
+      "Sit on the floor with your knees bent and feet apart, hands supported behind you.",
+      "Let both knees fall to one side, like a windscreen wiper.",
+      "Return to the centre and let them fall to the other side.",
+      "Keep your trunk upright and the movement slow."
+    ],
+    erros: ["Forcing the knees to the floor.", "Rounding the back too much."],
+    sentir: "A gentle stretch in the hips and buttocks."
+  },
+  "extensao-lombar": {
+    nome: "Standing lumbar extension",
+    regiao: "Low back (lumbar)",
+    dose: "10 repetitions",
+    paraQue: "Does the opposite movement to sitting. Ideal for breaks, once an hour.",
+    passos: [
+      "Standing with feet hip-width apart, place your hands on your low back.",
+      "Lean your trunk back gently, looking slightly upwards.",
+      "Return to upright.",
+      "Breathe calmly throughout the movement."
+    ],
+    erros: ["Bending the knees to compensate.", "Going too far too soon, in the first repetitions."],
+    sentir: "Movement in the low back and relief after sitting for a while."
+  }
+};

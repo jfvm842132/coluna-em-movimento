@@ -95,5 +95,15 @@ const ILU = (function () {
     escudo: sec(8, '<path d="M20 9l10 4v7c0 6-4.500 9.500-10 11-5.500-1.500-10-5-10-11v-7z"/>')
   };
 
-  return { ex: (id) => EX[id] || "", sec: (n) => SEC[n] || "", hero, respirar, festa };
+  // Bandeiras (SVG, para aparecerem em qualquer telemóvel ou computador).
+  let nBand = 0;
+  function bandeira(l) {
+    const id = "uk" + (++nBand);
+    if (l === "pt") {
+      return `<svg class="band" viewBox="0 0 60 40" preserveAspectRatio="xMidYMid slice" aria-hidden="true" focusable="false"><rect width="60" height="40" fill="#D80027"/><rect width="24" height="40" fill="#006600"/><circle cx="24" cy="20" r="7" fill="#FFDA44"/><circle cx="24" cy="20" r="4.200" fill="#D80027"/><rect x="21.800" y="17.500" width="4.400" height="5" rx="1" fill="#fff"/></svg>`;
+    }
+    return `<svg class="band" viewBox="0 0 60 40" preserveAspectRatio="xMidYMid slice" aria-hidden="true" focusable="false"><clipPath id="${id}"><path d="M30 20h30v20zM30 20v20H0zM30 20H0V0zM30 20V0h30z"/></clipPath><rect width="60" height="40" fill="#012169"/><path d="M0 0l60 40M60 0L0 40" stroke="#fff" stroke-width="8"/><path d="M0 0l60 40M60 0L0 40" clip-path="url(#${id})" stroke="#C8102E" stroke-width="4"/><path d="M30 0v40M0 20h60" stroke="#fff" stroke-width="12"/><path d="M30 0v40M0 20h60" stroke="#C8102E" stroke-width="7"/></svg>`;
+  }
+
+  return { ex: (id) => EX[id] || "", sec: (n) => SEC[n] || "", bandeira, hero, respirar, festa };
 })();
