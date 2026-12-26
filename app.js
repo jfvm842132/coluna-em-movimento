@@ -1,4 +1,4 @@
-(function () {
+﻿(function () {
   "use strict";
 
   // ---------- Idioma (português / inglês) ----------
@@ -545,8 +545,8 @@
             <h2>${T("O que acontece a seguir", "What happens next")}</h2>
             <ol class="passos">
               <li>${T("Na consulta, o investigador faz a sua história clínica e o exame, e confirma se pode entrar no estudo. A decisão final é dele.", "At the consultation, the investigator takes your history and examines you, and confirms whether you can enter the study. The final decision is theirs.")}</li>
-              <li>${T("Se puder, recebe a folha de informação e o consentimento para levar para casa. Nesse dia não tem de decidir nada.", "If you can, you receive the information sheet and the consent form to take home. You do not have to decide anything that day.")}</li>
-              <li>${T("Se quiser participar, entrega o consentimento assinado numa visita seguinte, pelo menos 48 horas depois.", "If you want to take part, you hand in the signed consent at a later visit, at least 48 hours afterwards.")}</li>
+              <li>${T("Se puder, lê a informação sobre o estudo na app. Nesse dia não tem de decidir nada.", "If you can, you read the information about the study in the app. You do not have to decide anything that day.")} <a href="#informacao">${T("Ler a informação", "Read the information")}</a></li>
+              <li>${T("Se quiser participar, volta pelo menos 48 horas depois e dá o consentimento na própria app, com o investigador a ajudar se precisar.", "If you want to take part, you come back at least 48 hours later and give consent in the app itself, with the investigator helping if needed.")}</li>
               <li>${T("Recebe então um código de participante (por exemplo PZ001) e responde às escalas iniciais.", "You then receive a participant code (for example PZ001) and answer the initial scales.")}</li>
               <li>${T("O grupo (programa já, ou lista de espera de 12 semanas) é sorteado numa proporção de 1 para 1. Nem você nem o investigador escolhem.", "Your group (programme now, or a 12-week waiting list) is drawn at random, 1 to 1. Neither you nor the investigator chooses.")}</li>
             </ol>
@@ -604,6 +604,38 @@
     if (v) v.onclick = () => { triagem.i--; desenhar(); };
     const r = document.getElementById("refazer-triagem");
     if (r) r.onclick = () => { triagem = { i: 0, resp: {} }; delete estado.triagem; gravar(); desenhar(); window.scrollTo(0, 0); };
+  }
+
+  // ---------- Informação ao participante (consentimento informado, só na app) ----------
+  function infoEstudoHtml() {
+    return `
+      <h3>${T("Para que serve o estudo", "What the study is for")}</h3>
+      <p>${T("Este estudo, de doutoramento na Faculdade de Motricidade Humana (Universidade de Lisboa), conduzido por João Martins, osteopata, quer saber se um programa de 8 exercícios feito em casa ajuda a reduzir a dor na coluna cervical e/ou lombar em pessoas que passam muito tempo sentadas ao computador.", "This study, a doctoral project at the Faculty of Human Kinetics (University of Lisbon), conducted by João Martins, osteopath, aims to find out whether a programme of 8 exercises done at home helps reduce neck and/or low back pain in people who spend a lot of time sitting at a computer.")}</p>
+      <h3>${T("O que lhe é pedido", "What you are asked to do")}</h3>
+      <ul class="erros">
+        <li>${T("Fica num de dois grupos, sorteado por computador (1 para 1): o programa começa já, ou fica 12 semanas em lista de espera e recebe o programa no fim.", "You are placed in one of two groups, drawn by computer (1 to 1): the programme starts now, or you wait 12 weeks on a waiting list and receive the programme at the end.")}</li>
+        <li>${T("Programa: 8 exercícios, 2 séries de 10 repetições, 4 vezes por semana, cerca de 15 a 20 minutos, durante 12 semanas.", "Programme: 8 exercises, 2 sets of 10 repetitions, 4 times a week, about 15 to 20 minutes, for 12 weeks.")}</li>
+        <li>${T("Responde na app à dor e a questionários no início, às 6 semanas e às 12 semanas.", "You answer pain scales and questionnaires in the app at the start, at 6 weeks and at 12 weeks.")}</li>
+        <li>${T("No início e às 12 semanas o investigador faz medições simples, em que faz movimentos sozinho(a), sem dor intencional: amplitude do pescoço e das costas, força da mão e levantar de uma cadeira.", "At the start and at 12 weeks the investigator takes simple measurements in which you move on your own, without intended pain: range of motion of the neck and back, hand grip strength and standing up from a chair.")}</li>
+      </ul>
+      <h3>${T("Riscos e benefícios", "Risks and benefits")}</h3>
+      <ul class="erros">
+        <li>${T("Riscos: cansaço ou dor muscular ligeira nos primeiros dias, como em qualquer exercício novo. Se a dor subir, aparecer formigueiro ou perder força, pare e fale com o investigador.", "Risks: mild tiredness or muscle soreness in the first days, as with any new exercise. If pain increases, or you get tingling or lose strength, stop and speak to the investigator.")}</li>
+        <li>${T("Benefícios: pode melhorar a dor e a mobilidade. Quem fica em lista de espera recebe o programa depois das 12 semanas. O resultado ajuda a tratar melhor outras pessoas.", "Benefits: your pain and mobility may improve. If you are on the waiting list you receive the programme after 12 weeks. The results help to treat other people better.")}</li>
+      </ul>
+      <h3>${T("A sua decisão é livre", "Your decision is free")}</h3>
+      <ul class="erros">
+        <li>${T("Participar é voluntário. Pode recusar, ou sair a qualquer momento, sem qualquer consequência para o seu acompanhamento.", "Taking part is voluntary. You can refuse, or leave at any time, with no consequence for your care.")}</li>
+        <li>${T("Deve ter pelo menos 48 horas para pensar, e pode fazer todas as perguntas ao investigador antes de decidir.", "You should have at least 48 hours to think, and you can ask the investigator any questions before deciding.")}</li>
+        <li>${T("O estudo só começa depois do parecer favorável da Comissão de Ética.", "The study only starts after a favourable opinion from the Ethics Committee.")}</li>
+      </ul>`;
+  }
+  function vInformacao() {
+    return `
+      <div class="pilha"><p class="rotulo">${T("Estudo Coluna em Movimento", "Spine in Motion study")}</p><h1>${T("Informação para participantes", "Information for participants")}</h1></div>
+      <section class="cartao">${infoEstudoHtml()}</section>
+      <p class="aviso-mini">${T("Se quiser participar, o consentimento é dado nesta app, na visita em que receber o código, pelo menos 48 horas depois de ler isto.", "If you want to take part, consent is given in this app, at the visit where you receive your code, at least 48 hours after reading this.")}</p>
+      <a class="btn largo" href="#estudo">${T("Já tenho o meu código", "I already have my code")}</a>`;
   }
 
   // ---------- Estudo: adesão, consentimento, partilha e avaliação final ----------
@@ -728,9 +760,9 @@
 
     if (inscricao.passo === 2) {
       return `
-        <div class="pilha">${passos}<h1>${T("Consentimento para partilhar dados", "Consent to share data")}</h1></div>
+        <div class="pilha">${passos}<h1>${T("Consentimento informado", "Informed consent")}</h1></div>
         <section class="cartao">
-          <p>${T("Este programa faz parte de um estudo de doutoramento da Faculdade de Motricidade Humana, da Universidade de Lisboa, conduzido por João Martins, osteopata.", "This programme is part of a doctoral study at the Faculty of Human Kinetics, University of Lisbon, conducted by João Martins, osteopath.")}</p>
+          ${infoEstudoHtml()}
           <h3>${T("O que é partilhado", "What is shared")}</h3>
           <ul class="erros"><li>${T("O código", "The code")} ${esc(inscricao.codigo)}.</li><li>${T("O grupo para que for sorteado (programa já, ou lista de espera) e a data do sorteio.", "The group you are drawn into (programme now, or waiting list) and the date of the draw.")}</li><li>${T("As datas das sessões feitas.", "The dates of the sessions done.")}</li><li>${T("A dor, de 0 a 10, no início, às 6 semanas e ao fim de 12 semanas, e se a dor ficou melhor, igual ou pior depois de cada sessão.", "Your pain, from 0 to 10, at the start, at 6 weeks and after 12 weeks, and whether the pain was better, the same or worse after each session.")}</li><li>${T("As respostas às escalas e questionários do estudo, e a impressão de melhoria no fim do programa.", "Your answers to the study scales and questionnaires, and your impression of improvement at the end of the programme.")}</li></ul>
           <h3>${T("Como funciona o sorteio", "How the draw works")}</h3>
@@ -740,7 +772,7 @@
           <p class="aviso-mini">${T("Os dados seguem para uma folha de cálculo Google, numa conta criada só para o estudo e com acesso apenas da equipa de investigação.", "The data go to a Google spreadsheet, in an account created only for the study and accessible only to the research team.")}</p>
           <h3>${T("Os seus direitos", "Your rights")}</h3>
           <ul class="erros"><li>${T("Os dados são usados apenas para investigação, em forma codificada.", "The data are used only for research, in coded form.")}</li><li>${T("Pode deixar de partilhar a qualquer momento, sem qualquer consequência para o seu acompanhamento.", "You can stop sharing at any time, with no consequence for your care.")}</li><li>${T("Pode pedir ao investigador a eliminação dos dados já enviados.", "You can ask the investigator to delete the data already sent.")}</li></ul>
-          <label class="aceitar"><input type="checkbox" id="aceito" ${inscricao.aceite ? "checked" : ""}> <span>${T("Assinei o consentimento informado na consulta e aceito partilhar estes dados clínicos com o estudo.", "I signed the informed consent at the consultation and I agree to share these clinical data with the study.")}</span></label>
+          <label class="aceitar"><input type="checkbox" id="aceito" ${inscricao.aceite ? "checked" : ""}> <span>${T("Li e compreendi esta informação, tive oportunidade de fazer perguntas e decido, de forma livre, participar no estudo e partilhar estes dados codificados.", "I have read and understood this information, I had the chance to ask questions, and I freely decide to take part in the study and to share these coded data.")}</span></label>
           <div class="linha-btns"><button class="btn" id="seguinte2" type="button" ${inscricao.aceite ? "" : "disabled"}>${T("Aceito e continuo", "I accept and continue")}</button><button class="btn sec" id="voltar1" type="button">${T("Voltar", "Back")}</button></div>
         </section>`;
     }
@@ -1045,6 +1077,7 @@
     else if (r === "gestao") { html = vGestao(); separador = ""; }
     else if (r === "estudo") { html = vEstudo(); separador = "inicio"; }
     else if (r === "triagem") { html = vTriagem(); separador = "inicio"; }
+    else if (r === "informacao") { html = vInformacao(); separador = "inicio"; }
     else if (r === "grupo") { html = vGrupo(); separador = "inicio"; }
     else if (r === "intermedia") { html = vIntermedia(); separador = "inicio"; }
     else if (r === "perguntas") { html = vPerguntas(); separador = "perguntas"; }
