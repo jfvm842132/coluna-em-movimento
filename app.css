@@ -222,6 +222,7 @@ body { background: linear-gradient(180deg, var(--bg) 0%, var(--bg) 100%); }
 
 /* Botões e progresso com mais vida */
 .btn { background: var(--grad); transition: transform .12s ease, box-shadow .12s ease; box-shadow: 0 4px 12px rgba(31, 95, 191, .25); }
+.btn { color: #fff; }
 .btn.sec, .btn.texto { background: transparent; box-shadow: none; }
 .btn:active { transform: scale(.98); }
 .barra { height: 10px; border-radius: 6px; }
