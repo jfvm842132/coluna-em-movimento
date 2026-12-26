@@ -1045,6 +1045,22 @@
 
   // ---------- Estrutura fixa (cabeçalho, menu, bandeiras) ----------
   const NAV = { inicio: ["Início", "Home"], sessao: ["Sessão", "Session"], exercicios: ["Exercícios", "Exercises"], perguntas: ["Perguntas", "Questions"], seguranca: ["Segurança", "Safety"] };
+  // Repor tudo (para demonstrações): 7 toques seguidos no nome da app, no cabeçalho, em 4 segundos.
+  (function () {
+    const marca = document.querySelector(".marca");
+    if (!marca) return;
+    let toques = [];
+    marca.addEventListener("click", () => {
+      const t = Date.now();
+      toques = toques.filter((x) => t - x < 4000); toques.push(t);
+      if (toques.length < 7) return;
+      toques = [];
+      if (window.confirm(T("Repor a app e apagar tudo neste telemóvel (modo demonstração)?", "Reset the app and erase everything on this phone (demo mode)?"))) {
+        try { localStorage.removeItem(CHAVE); localStorage.removeItem(CHAVE_LINGUA); localStorage.removeItem("coluna-dispositivo"); } catch (e) { /* ignora */ }
+        location.href = location.pathname; location.reload();
+      }
+    });
+  })();
   function aplicarEstrutura() {
     document.documentElement.lang = T("pt-PT", "en");
     document.title = T("Coluna em Movimento", "Spine in Motion");
