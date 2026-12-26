@@ -352,10 +352,10 @@ function onOpen() {
 
 function configurarChave() {
   const ui = SpreadsheetApp.getUi();
-  const r = ui.prompt('Chave do Google Gemini (gratuita)', 'Cola aqui a chave (começa por AIza). Cria-a em aistudio.google.com/apikey:', ui.ButtonSet.OK_CANCEL);
+  const r = ui.prompt('Chave do Google Gemini (gratuita)', 'Cola aqui a chave (chave do AI Studio). Cria-a em aistudio.google.com/apikey:', ui.ButtonSet.OK_CANCEL);
   if (r.getSelectedButton() !== ui.Button.OK) return;
   const chave = r.getResponseText().trim();
-  if (!/^AIza[\w-]{20,}$/.test(chave)) { ui.alert('Esta não parece uma chave do Gemini. Deve começar por AIza.'); return; }
+  if (!/^[A-Za-z0-9._-]{20,}$/.test(chave)) { ui.alert('Esta não parece uma chave. Cola só a chave, sem espaços.'); return; }
   PropertiesService.getScriptProperties().setProperty('GEMINI_API_KEY', chave);
   UrlFetchApp.fetch('https://generativelanguage.googleapis.com', { muteHttpExceptions: true }); // pede a autorização de acesso à internet, se faltar
   ui.alert('Chave guardada. As perguntas na app ficam ativas.');
