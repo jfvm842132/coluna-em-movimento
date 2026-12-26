@@ -61,7 +61,7 @@
     return `
       <section class="cartao destaque">
         <p class="rotulo">${estado.inicio ? (terminou ? "Programa concluído" : `Semana ${s} de ${PROGRAMA.semanas}`) : "Programa de 12 semanas"}</p>
-        <h1>Fase ${fase.numero}: ${esc(fase.nome)}</h1>
+        <h1>${esc(fase.nome)}</h1>
         <p>${esc(fase.descricao)}</p>
         <div class="pilha">
           <div class="pontos" role="img" aria-label="${nesta} de ${PROGRAMA.sessoesPorSemana} sessões feitas esta semana">${pontos}</div>
@@ -80,7 +80,7 @@
       </section>
 
       <section class="pilha">
-        <p class="rotulo">Na sessão de hoje · cerca de 15 a 20 minutos</p>
+        <p class="rotulo">Em todas as sessões · cerca de 20 minutos</p>
         <ol class="lista">${fase.exercicios.map((id, i) => {
           const ex = MAPA[id];
           return `<li><a class="item" href="#ex-${ex.id}"><span class="item-num">${i + 1}</span><span class="item-txt"><strong>${esc(ex.nome)}</strong><span>${esc(ex.regiao)} · ${esc(ex.dose)}</span></span><span class="seta" aria-hidden="true">›</span></a></li>`;
@@ -89,8 +89,10 @@
 
       <section class="cartao">
         <h2>Porquê mexer a coluna todos os dias</h2>
-        <p>Horas sentado deixam as articulações da coluna quase paradas, e é daí que vem boa parte da rigidez ao fim do dia. Estes exercícios levam cada zona a mover-se em toda a amplitude. Ao fim de algumas semanas, a maioria das pessoas nota que se levanta da cadeira com menos rigidez.</p>
+        ${estado.razao ? `<div class="razao"><p class="rotulo">A sua razão</p><p>“${esc(estado.razao)}”</p></div>` : ""}
+        <p>Horas sentado deixam a coluna quase parada, e é daí que vem boa parte da rigidez ao fim do dia. Mantê-la a mexer alivia hoje e ajuda a evitar que a dor apareça ou volte.</p>
         <p class="secundario">Sabemos que é repetitivo e que vai haver dias sem vontade. Nesses dias, fazer só parte da sessão já ajuda.</p>
+        <a class="btn sec largo" href="#porque">${estado.razao ? "Ler porquê e rever a sua razão" : "Ler porquê e escrever a sua razão"}</a>
       </section>
 
       <a class="item" href="#instalar"><span class="item-num">↓</span><span class="item-txt"><strong>Instalar no telemóvel</strong><span>Pôr a app no ecrã principal, como uma app normal</span></span><span class="seta" aria-hidden="true">›</span></a>
@@ -162,6 +164,66 @@
       </section>`;
   }
 
+  // ---------- Porquê fazer os exercícios ----------
+  // Texto baseado na revisão "Explicar para que se cumpra" (João Martins, FMH, 2027):
+  // explicação do corpo + benefício que a pessoa sente + prevenção sem medo, linguagem que propõe
+  // em vez de ordenar, escolha, reconhecer que custa, como retomar e uma razão escrita pela própria pessoa.
+  function vPorque() {
+    return `
+      <a class="btn texto" href="#inicio">‹ Início</a>
+      <div class="pilha"><h1>Porquê fazer estes exercícios</h1><p class="secundario">Dois minutos de leitura. Volte aqui nos dias em que custar mais.</p></div>
+
+      <section class="cartao destaque">
+        <h2>O que se passa na coluna</h2>
+        <p>Horas sentado deixam a coluna quase parada na mesma posição. As articulações e os músculos habituam-se a mover pouco, e é daí que vem boa parte da rigidez e do desconforto ao fim do dia.</p>
+        <p>Cada exercício leva uma zona da coluna a mover-se em toda a amplitude, devagar e sem carga. Mexer-se não estraga a coluna: ela é forte e foi feita para se mover.</p>
+      </section>
+
+      <section class="cartao">
+        <h2>O que vai notar</h2>
+        <p>Ao fim de algumas semanas, a maioria das pessoas nota que se levanta da cadeira com menos rigidez e chega ao fim do dia com menos desconforto. Na dor lombar que dura há muito tempo, o exercício é dos tratamentos com melhor prova de que reduz a dor.</p>
+        <p>Escolha um sinal seu para ir verificando. Por exemplo: rodar a cabeça para fazer marcha-atrás no carro, ou levantar-se da secretária sem ficar “preso”.</p>
+      </section>
+
+      <section class="cartao">
+        <h2>Evitar problemas maiores</h2>
+        <p>Os exercícios não servem só para hoje. Num estudo com 567 trabalhadores de escritório sem dor no pescoço, mas com o pescoço já rígido ou pouco resistente, quem fez alongamentos todos os dias e treino do pescoço duas vezes por semana teve menos de metade dos casos novos de dor ao fim de um ano: 12 em cada 100, contra 27 em cada 100.</p>
+        <p>Manter a coluna a mexer é uma forma de cuidar dela antes de a dor aparecer ou voltar. Não é para ter medo: é só devolver-lhe o movimento que as horas sentado lhe tiram.</p>
+      </section>
+
+      <section class="cartao">
+        <h2>A escolha é sua</h2>
+        <ul class="passos">
+          <li>Escolha a hora e o sítio que lhe der mais jeito: casa, trabalho ou ginásio.</li>
+          <li>Nos dias sem vontade, fazer só parte da sessão já conta.</li>
+          <li>Se falhar um dia, não perdeu nada. Faça a sessão noutro dia da mesma semana.</li>
+          <li>Se um exercício lhe causar dor que não passa, deixe-o de lado e fale com quem o acompanha.</li>
+        </ul>
+      </section>
+
+      <section class="cartao destaque">
+        <h2>A sua razão</h2>
+        <p>O que quer voltar a fazer, ou fazer melhor, quando a coluna se mexer melhor? Escreva numa frase. Vai vê-la no início da app.</p>
+        <textarea id="razao" class="caixa-pergunta" maxlength="200" placeholder="Por exemplo: pegar no meu filho ao colo sem dores nas costas.">${esc(estado.razao || "")}</textarea>
+        <button class="btn largo" id="guardar-razao" type="button">Guardar a minha razão</button>
+        <p class="aviso-mini" id="razao-estado" aria-live="polite">Fica só neste telemóvel. Não é enviada para o estudo.</p>
+      </section>
+
+      <p class="aviso-mini">Fontes: Hayden et al., 2021 (Cochrane); Sihawong et al., 2014; Vlaeyen &amp; Linton, 2000. Texto baseado na revisão “Explicar para que se cumpra”, de João Martins (FMH, 2027).</p>`;
+  }
+
+  function ligarPorque() {
+    const b = document.getElementById("guardar-razao");
+    if (!b) return;
+    b.onclick = () => {
+      const t = document.getElementById("razao").value.trim();
+      if (t) estado.razao = t; else delete estado.razao;
+      gravar();
+      const msg = document.getElementById("razao-estado");
+      if (msg) msg.textContent = t ? "Guardada. Vai vê-la no início da app." : "Apagada.";
+    };
+  }
+
   // ---------- Sessão guiada ----------
   let sessao = null; // { fase, lista, i, serie, passo: "ex" | "pausa" | "dor" | "fim", parcial, dor }
 
@@ -174,8 +236,8 @@
     if (!sessao) {
       const fase = faseDaSemana(semanaPrograma());
       return `
-        <div class="pilha"><p class="rotulo">Fase ${fase.numero} · ${esc(fase.nome)}</p><h1>Sessão de hoje</h1>
-        <p class="secundario">${fase.exercicios.length} exercícios, ${fase.series} séries de cada, com uma pausa curta entre eles. Cerca de 15 a 20 minutos.</p></div>
+        <div class="pilha"><p class="rotulo">${esc(fase.nome)}</p><h1>Sessão de hoje</h1>
+        <p class="secundario">${fase.exercicios.length} exercícios, ${fase.series} séries de cada, com uma pausa curta entre eles. Cerca de 20 minutos.</p></div>
         <ol class="lista">${fase.exercicios.map((id, i) => `<li><div class="item"><span class="item-num">${i + 1}</span><span class="item-txt"><strong>${esc(MAPA[id].nome)}</strong><span>${esc(MAPA[id].dose)}</span></span></div></li>`).join("")}</ol>
         <button class="btn largo" id="comecar" type="button">Começar</button>
         <p class="aviso-mini">Pode fazê-la em casa ou no trabalho. Precisa de uma cadeira e de um espaço no chão.</p>`;
@@ -221,6 +283,7 @@
           <p class="rotulo">Registado</p>
           <h1>Bom trabalho.</h1>
           <p class="numeros">Esta semana: ${sessoesNaSemana(s)} de ${PROGRAMA.sessoesPorSemana} sessões. No total: ${estado.sessoes.length} de ${TOTAL_SESSOES}.</p>
+          ${estado.razao ? `<p class="secundario">Mais um passo para: “${esc(estado.razao)}”</p>` : ""}
         </section>
         ${aviso}
         <a class="btn largo" href="#inicio" id="voltar">Voltar ao início</a>`;
@@ -652,6 +715,7 @@
     else if (r === "estudo") { html = vEstudo(); separador = "inicio"; }
     else if (r === "perguntas") { html = vPerguntas(); separador = "perguntas"; }
     else if (r === "avaliacao") { html = vAvaliacao(); separador = "inicio"; }
+    else if (r === "porque") { html = vPorque(); separador = "inicio"; }
     else { html = vInicio(); separador = "inicio"; }
     vista.innerHTML = html;
     document.querySelectorAll("[data-nav]").forEach((a) => {
@@ -663,6 +727,7 @@
     if (r === "estudo") ligarEstudo();
     if (r === "perguntas") ligarPerguntas();
     if (r === "avaliacao") ligarAvaliacao();
+    if (r === "porque") ligarPorque();
   }
 
   window.addEventListener("hashchange", () => { confirmarApagar = false; confirmarRetirada = false; if (sessao && sessao.passo === "fim") sessao = null; desenhar(); window.scrollTo(0, 0); vista.focus({ preventScroll: true }); });

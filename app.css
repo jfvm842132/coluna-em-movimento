@@ -187,3 +187,7 @@ details.como summary { cursor: pointer; font-weight: 700; color: var(--accent); 
   .vista > * { animation: entra 0.25s ease-out both; }
   @keyframes entra { from { opacity: 0.4; transform: translateY(4px); } to { opacity: 1; transform: none; } }
 }
+
+/* A razão da pessoa (separador "Porquê") */
+.razao { background: var(--soft); border-left: 4px solid var(--accent); border-radius: 10px; padding: 10px 14px; display: flex; flex-direction: column; gap: 4px; }
+.razao p:last-child { font-style: italic; }

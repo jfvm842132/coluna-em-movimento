@@ -132,31 +132,17 @@ const EXERCICIOS = [
   }
 ];
 
-// Programa de 12 semanas, 4 sessões por semana, 15 a 20 minutos.
+// Programa de 12 semanas, 4 sessões por semana, cerca de 20 minutos.
+// Os mesmos 8 exercícios, pela mesma ordem e com a mesma dose, da semana 1 à 12
+// (programa fixo, igual para todos os participantes do estudo).
 const FASES = [
   {
     numero: 1,
-    nome: "Movimento suave",
-    semanas: [1, 4],
-    descricao: "Recuperar movimento sem dor, em amplitudes confortáveis.",
+    nome: "Mobilidade da coluna",
+    semanas: [1, 12],
+    descricao: "Os mesmos 8 exercícios em todas as sessões, da semana 1 à 12.",
     series: 2,
-    exercicios: ["gato-camelo", "retracao-cervical", "rotacao-toracica", "basculacao-pelvica", "extensao-lombar"]
-  },
-  {
-    numero: 2,
-    nome: "Mais amplitude e controlo",
-    semanas: [5, 8],
-    descricao: "Mover em maior amplitude, com mais controlo do movimento.",
-    series: 2,
-    exercicios: ["gato-camelo", "retracao-cervical", "flexao-extensao-cervical", "livro-aberto", "anca-90-90", "basculacao-pelvica"]
-  },
-  {
-    numero: 3,
-    nome: "Mobilidade para o dia a dia",
-    semanas: [9, 12],
-    descricao: "Integrar tudo, para aguentar melhor as horas sentado.",
-    series: 2,
-    exercicios: ["gato-camelo", "flexao-extensao-cervical", "rotacao-toracica", "livro-aberto", "anca-90-90", "basculacao-pelvica", "extensao-lombar"]
+    exercicios: ["gato-camelo", "retracao-cervical", "flexao-extensao-cervical", "rotacao-toracica", "livro-aberto", "basculacao-pelvica", "anca-90-90", "extensao-lombar"]
   }
 ];
 
