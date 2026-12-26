@@ -271,25 +271,32 @@ function responderPergunta(d) {
 
 // Alternativa gratuita: Google Gemini (chave em aistudio.google.com/apikey). Usa a pesquisa do Google para as fontes.
 function responderComGemini(pergunta, chave) {
-  const modelo = PropertiesService.getScriptProperties().getProperty('GEMINI_MODEL') || 'gemini-flash-latest';
-  const r = UrlFetchApp.fetch('https://generativelanguage.googleapis.com/v1beta/models/' + modelo + ':generateContent', {
-    method: 'post',
-    contentType: 'application/json',
-    headers: { 'x-goog-api-key': chave },
-    payload: JSON.stringify({
-      systemInstruction: { parts: [{ text: SISTEMA }] },
-      contents: [{ role: 'user', parts: [{ text: pergunta }] }],
-      tools: [{ google_search: {} }],
-      generationConfig: { maxOutputTokens: 2000 }
-    }),
-    muteHttpExceptions: true
-  });
-  if (r.getResponseCode() !== 200) {
-    console.error('Gemini ' + r.getResponseCode() + ': ' + r.getContentText().slice(0, 500));
-    return resposta({ ok: false, erro: 'Não foi possível responder agora. Tente daqui a pouco.' });
+  const modelo = PropertiesService.getScriptProperties().getProperty('GEMINI_MODEL');
+  const modelos = modelo ? [modelo] : ['gemini-2.5-flash', 'gemini-2.5-flash-lite', 'gemini-flash-latest'];
+  let cand = null, ultimo = '';
+  // Tenta cada modelo, primeiro com pesquisa do Google (fontes) e depois sem, até haver quota.
+  for (let m = 0; m < modelos.length && !cand; m++) {
+    for (let p = 0; p < 2 && !cand; p++) {
+      const corpo = {
+        systemInstruction: { parts: [{ text: SISTEMA }] },
+        contents: [{ role: 'user', parts: [{ text: pergunta }] }],
+        generationConfig: { maxOutputTokens: 2000 }
+      };
+      if (p === 0) corpo.tools = [{ google_search: {} }];
+      const r = UrlFetchApp.fetch('https://generativelanguage.googleapis.com/v1beta/models/' + modelos[m] + ':generateContent', {
+        method: 'post', contentType: 'application/json', headers: { 'x-goog-api-key': chave },
+        payload: JSON.stringify(corpo), muteHttpExceptions: true
+      });
+      if (r.getResponseCode() === 200) {
+        const c = (JSON.parse(r.getContentText()).candidates || [])[0];
+        if (c && c.content) cand = c;
+      } else {
+        ultimo = modelos[m] + (p === 0 ? '+pesquisa ' : ' ') + r.getResponseCode() + ': ' + r.getContentText().slice(0, 300);
+        console.error('Gemini ' + ultimo);
+      }
+    }
   }
-  const cand = (JSON.parse(r.getContentText()).candidates || [])[0];
-  if (!cand || !cand.content) return resposta({ ok: false, erro: 'Não consigo responder a esta pergunta. Fale com o seu osteopata.' });
+  if (!cand) return resposta({ ok: false, erro: 'Não foi possível responder agora. Tente daqui a pouco.' });
   const texto = (cand.content.parts || []).map(function (p) { return p.text || ''; }).join('').trim();
   if (!texto) return resposta({ ok: false, erro: 'Não foi possível responder agora. Tente daqui a pouco.' });
   const fontes = [];
